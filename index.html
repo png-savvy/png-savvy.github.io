@@ -17,6 +17,7 @@
     <!-- Where the chat lives. Empty = this same site (local preview). After deploying the
          worker, put its address here, e.g. https://talk-to-zach.YOUR-NAME.workers.dev/api/chat -->
     <meta name="chat-api" content="https://talk-to-zach.pngsavvy.workers.dev/api/chat">
+    <link rel="preconnect" href="https://talk-to-zach.pngsavvy.workers.dev" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="css/home.css">
@@ -25,7 +26,7 @@
 <main class="shell">
   <div class="block">
     <nav class="side" aria-label="Links">
-      <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
+      <a href="resume/" target="_blank" rel="noopener" id="resume">Resume</a>
       <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
       <a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a>
     </nav>
@@ -42,10 +43,11 @@
       </form>
       <div class="more" id="more" hidden></div>
       <div class="keys" id="keys" aria-label="Quick replies"></div>
-      <p class="fine">Questions are answered by an AI from notes I wrote. It can be wrong; for anything that matters, email me.</p>
+      <p class="fine">Questions are answered by an AI from notes I wrote, and saved so I can improve the answers. It can be wrong; for anything that matters, email me.</p>
     </section>
   </div>
 </main>
+<div class="grip" id="grip" role="separator" aria-orientation="vertical" aria-label="Resize the project pane" tabindex="0" title="Drag to resize. Double-click to reset."></div>
 <section class="stage" aria-label="Open project">
   <div class="pane">
     <header><b id="sname"></b><span id="snote"></span><button class="pill" id="close">Close</button></header>

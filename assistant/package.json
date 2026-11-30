@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "node dev.js",
     "test": "node --test test.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "questions": "wrangler d1 execute talk-to-zach --remote --command \"SELECT at, flag, question FROM questions ORDER BY id DESC LIMIT 40\"",
+    "unanswered": "wrangler d1 execute talk-to-zach --remote --command \"SELECT at, question FROM questions WHERE flag = 'unanswered' ORDER BY id DESC LIMIT 40\"",
+    "stats": "wrangler d1 execute talk-to-zach --remote --command \"SELECT date(at) AS day, COUNT(DISTINCT sid) AS visitors, SUM(name = 'open') AS opens, SUM(name = 'command') AS quick_replies, SUM(name = 'link') AS links FROM events GROUP BY day ORDER BY day DESC LIMIT 30\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest"

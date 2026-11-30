@@ -100,3 +100,74 @@ test("system prompt carries the grounding rules", () => {
   assert.match(prompt, /State only what the notes say/);
   assert.match(prompt, /<notes>\n# Who I am\n<\/notes>/);
 });
+
+// ---- the log (track.js), against a stand-in database and a stand-in ntfy
+import { logQuestion, handleEvent, dailySummary, MARK } from "./track.js";
+
+function fakeDb(rows = {}) {
+  const writes = [];
+  return {
+    writes,
+    prepare(sql) {
+      const st = { bind: (...args) => ((st.args = args), st), run: async () => writes.push({ sql, args: st.args }), first: async () => rows.first && rows.first(sql), all: async () => ({ results: (rows.all && rows.all(sql)) || [] }) };
+      return st;
+    },
+  };
+}
+async function withNtfy(run) {
+  const got = [];
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    got.push({ path: req.url, title: req.headers.title, body: Buffer.concat(chunks).toString() });
+    res.end("{}");
+  });
+  await new Promise((r) => server.listen(0, r));
+  try { await run({ NTFY_TOPIC: "topic-1", NTFY_URL: `http://127.0.0.1:${server.address().port}` }, got); } finally { server.close(); }
+}
+
+test("the prompt tells the assistant how to flag a gap", () => {
+  assert.ok(buildSystemPrompt("notes").includes(MARK));
+});
+
+test("an unanswered question is saved and sends one alert; an answered one sends none", async () => {
+  await withNtfy(async (ntfy, got) => {
+    const DB = fakeDb();
+    await logQuestion({ ...ntfy, DB }, { sid: "abc123xyz", turn: 1, question: "What is your shoe size?", reply: "I haven't written that down.", flag: "unanswered", country: "US" });
+    await logQuestion({ ...ntfy, DB }, { sid: "abc123xyz", turn: 2, question: "What did you build?", reply: "Last Ember.", flag: "", country: "US" });
+    assert.equal(DB.writes.length, 2);
+    assert.deepEqual(DB.writes[0].args, ["abc123xyz", 1, "What is your shoe size?", "I haven't written that down.", "unanswered", "US"]);
+    assert.equal(got.length, 1);
+    assert.equal(got[0].path, "/topic-1");
+    assert.equal(got[0].body, "What is your shoe size?");
+  });
+});
+
+test("logging never throws when the database or ntfy is missing or broken", async () => {
+  await logQuestion({}, { question: "x", flag: "unanswered" });
+  await logQuestion({ DB: { prepare() { throw new Error("down"); } }, NTFY_TOPIC: "t", NTFY_URL: "http://127.0.0.1:1" }, { question: "x", flag: "unanswered" });
+});
+
+test("events: only known names from an allowed page are kept", async () => {
+  const DB = fakeDb();
+  const send = (data, origin = "https://png-savvy.github.io") =>
+    handleEvent(new Request("http://x/api/event", { method: "POST", headers: origin ? { origin } : {}, body: JSON.stringify(data) }), { ...env, DB }, "9.9.9.9");
+  assert.equal((await send({ sid: "abc123xyz", name: "open", detail: "reel" })).status, 204);
+  assert.equal((await send({ sid: "abc123xyz", name: "drop table", detail: "x" })).status, 400);
+  assert.equal((await send({ sid: "no", name: "open" })).status, 400);
+  assert.equal((await send({ sid: "abc123xyz", name: "open" }, "https://evil.example")).status, 403);
+  assert.equal(DB.writes.length, 1);
+  assert.deepEqual(DB.writes[0].args, ["abc123xyz", "open", "reel", ""]);
+});
+
+test("the daily summary counts the day and stays quiet when nothing happened", async () => {
+  assert.equal(await dailySummary({ DB: fakeDb({ first: () => ({ n: 0 }) }) }), null);
+  const DB = fakeDb({
+    first: (sql) => (sql.includes("FROM events") ? { n: 12 } : { n: 9, missed: 2, people: 5 }),
+    all: (sql) => (sql.includes("FROM events") ? [{ detail: "mani", n: 4 }, { detail: "reel", n: 3 }] : [{ question: "Do you like jazz?" }]),
+  });
+  const text = await dailySummary({ DB });
+  assert.match(text, /^12 visitors, 9 questions from 5 of them, 2 unanswered/);
+  assert.match(text, /Opened: mani 4, reel 3/);
+  assert.match(text, /- Do you like jazz\?/);
+});

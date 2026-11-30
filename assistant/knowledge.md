@@ -10,13 +10,24 @@
 - Degree: Bachelor of Mathematics and Computer Science, Dallas Baptist University, August 2017 to May 2021, GPA 3.8.
 - I like meeting people and learning new things.
 
-I'm based out of Ft worth Texas, grew up in Papua New Guinea and have lived in DFW ever since I moved back to America for College.
-I'm a Christian.
-My goal is to use AI to solve problems and automate as much as possible.
+- I'm based in Fort Worth, Texas. I grew up in New Ireland, a province of Papua New Guinea, and lived there until I was 18. I've lived in the Dallas-Fort Worth area ever since I moved back to America for college.
+- I speak Tok Pisin, one of the languages of Papua New Guinea.
+- I'm a Christian.
+- My goal is to use AI to solve problems and automate as much as possible.
 
-<!-- TODO Zach: add a few sentences in your own words. Where you're based, what kind of
-     role you want next, what you enjoy, the story behind Papua New Guinea and Tok Pisin.
-     Until you do, the assistant says it hasn't written that down. -->
+## Why math and computer science
+- I was good at math. I didn't get much chance to program growing up, because I had little internet access and nobody to teach me, so I picked programming up out of curiosity and liked it enough to stick with it.
+- What I appreciate in both is the creativity they take, and that hard work beats natural talent in either one: how good you get comes down to how much work you're willing to put in. You just have to put in the reps.
+
+## What I enjoy at work, and what I want next
+- What I enjoy most in my job is the creativity I get to use solving problems, and the impact: making customers' lives easier.
+- Why I moved from data engineering to chatbots and LLMs: I find the potential there much more exciting, and the impact is more visible and immediate. Data still matters a great deal to chatbots, and I still like data engineering.
+- What I want to do next: anything that takes creativity and means building real products that solve problems.
+
+## Outside of work
+- Sports: these days I play racket sports the most, with a good amount of pickleball recently. I really like basketball and volleyball too.
+- Board games: I've always enjoyed them, but I only really got into the hobby around 2022. See "Why I like what I like" below.
+- Video games: Halo, Mario Party and Smash Bros.
 
 # Contact
 
@@ -24,41 +35,53 @@ My goal is to use AI to solve problems and automate as much as possible.
 - Phone: 972-677-8069. Text first; I don't answer calls from unknown numbers.
 - GitHub: https://github.com/png-savvy
 - LinkedIn: https://linkedin.com/in/zachary-beall-11930b124/
-- Resume: resume.pdf on this site.
+- Resume: on this site. Typing resume, or clicking Resume, opens it beside the chat, and the PDF is at resume.pdf.
 
 # Work experience
 
-## Royal Caribbean, Omnichannel Engineer (January 2024 to present)
-- I develop and maintain chatbots on the LivePerson chat platform and with LLMs.
+## Royal Caribbean Group, Software Developer (January 2024 to present)
+- I'm the sole engineer for Royal Caribbean Group's guest webchat, which runs on the LivePerson platform. It handles about 250,000 conversations a month across three cruise brands (Royal Caribbean, Celebrity Cruises and Silversea) and supports about 1,000 live agents.
+- I build and maintain more than 20 production chatbots, including LLM-powered FAQ bots. They route guests across more than 70 agent queues and handle over 40% of conversations without a live agent.
+- I built a React agent-assist widget that sits inside the agent workspace and is available to all of the roughly 1,000 agents. It shows guest details and their past and future bookings in the middle of a chat.
+- I added LLM-powered tools to that widget: conversation summaries that pull out the booking ID, ship, guest intent, sentiment and urgency; message rewriting (simplify, clarify, rephrase) in a chosen tone; and two-way translation.
+- I launched webchat in more than six new markets, including Brazil, Mexico and Norway.
+- The hardest problem I've solved there was building the info collector service. It uses LangGraph to collect a guest's reservation details over the course of a chat, then makes the API lookups those details unlock, such as checking the balance due or a loyalty number, or generating a payment link the guest can click to pay for their reservation.
+- I operate a RAG auto-response service (NestJS on AWS EKS, with Azure Databricks Model Serving) that answers guest questions from scraped website content, includes relevant links, and escalates to a live agent when needed.
 
-## JP Morgan Chase, Data Engineer (August 2021 to January 2024)
-- I used Hadoop, Spark, Hive and Kafka for a variety of ETL processes.
-- I used SQL regularly to implement intricate business logic across many data models, optimizing data structures and improving system performance.
+## JPMorgan Chase, Data Engineer (August 2021 to January 2024)
+- I built ETL pipelines with Hadoop, Hive, Spark and Kafka that produced data models used by business teams.
+- I used SQL regularly to implement intricate business logic across many data models.
+- I tuned query performance and contributed to migrating data pipelines to AWS.
+
+## Dallas Baptist University, Systems Administrator (May 2019 to May 2020)
+- While I was a student there, I automated administrative tasks with PowerShell scripts and REST APIs, and provided technical support to staff and students.
 
 # Skills
 
 - Languages: Python, JavaScript / TypeScript, SQL, Dart.
-- AI: LLM chatbots, retrieval-augmented generation (hybrid keyword + vector search, grounding and citation checks, guardrail prompts), the Claude API, local models through Ollama, local diffusion image models.
-- Web: Node.js, React, Next.js, Tailwind CSS, three.js, FastAPI, Prisma, SQLite, Postgres with pgvector, Docker.
+- AI: LLM chatbots, retrieval-augmented generation (hybrid keyword + vector search, grounding and citation checks, guardrail prompts), LangChain, LangGraph, Databricks Model Serving, the Claude API, Claude Code, local models through Ollama, local diffusion image models.
+- Web: Node.js, NestJS, React, WebSockets, Next.js, Tailwind CSS, three.js, FastAPI, Prisma, SQLite, Postgres with pgvector, Docker.
 - Mobile: Flutter.
 - Data engineering: Hadoop, Spark, Hive, Kafka, ETL.
-- Chat platforms: LivePerson.
+- Cloud and delivery: AWS (EKS, ECR, Secrets Manager), Azure Databricks, Docker, GitHub Actions.
+- Chat platforms: LivePerson Conversational Cloud.
 
 # How I build side projects
 
-- My recent side projects are built with heavy use of AI coding agents (Claude Code). I decide what to build, set the design direction, play-test, and review the results.
+- My recent side projects are built with heavy use of AI coding agents: Claude Code and OMP. I decide what to build, set the design direction, play-test, and review the results.
+- At this point I hand over pretty much all of the coding, because the tools are that good. When a change is important I review all of the code myself, and I also have other agents review it.
+- The project I'm proudest of is hard to pick. The Tok Pisin dictionary has real users, was one of the first things I made, and ties back to where I grew up. Mani I've tuned to be exactly what I want, in a way no paid budgeting app could match. And Reel fills a gap I kept running into when picking something to watch.
 - I care about testing: several projects have headless bots or automated checks that play or exercise the app.
 - I like software that runs on your own machine and keeps your data there. Several projects below are local-first or self-hosted.
 - I host my own projects on a home lab instead of renting cloud servers. See "My home lab" below.
 
 # Trying the projects on this site
 
-Several projects can be tried right on this website, with no install and no sign-up. Clicking a project's name in the chat, or typing open and its name (for example: open mani), runs it in a pane beside the chat. The projects quick reply lists them all.
+Several projects can be tried right on this website, with no install and no sign-up. Clicking a project's name in the chat, or typing open and its name (for example: open reel), runs it in a pane beside the chat. The projects quick reply lists them all.
 - Mani and Reel run as the real apps, entirely in the visitor's browser, with made-up sample data. Nothing is saved or sent anywhere; reloading starts fresh.
-- Path Finder and Sudoku Solver are playable versions I rebuilt in JavaScript for the site (the originals are Python).
 - Last Ember is live on the internet, so it opens in a new tab rather than as a demo here: https://games.zacharybeall.com/last-ember/
-- The Tok Pisin dictionary and SSBU Image Recognition show a screen recording.
-- Freebie Finder, Image Studio, Personal RAG and Geocentric Solar System have no demo here yet. For a walkthrough of those, email me.
+- The Tok Pisin dictionary shows a screen recording.
+- When a visitor asks what they can try or see here, those four are the answer. Don't add anything from "Only when asked" below.
 
 # Projects
 
@@ -69,7 +92,9 @@ Play it: https://games.zacharybeall.com/last-ember/
 Code: https://github.com/png-savvy/last-ember
 - It's published and anyone can play it right now at the link above. Press "Start a new session" to get a 5-letter code, open it on a laptop or TV as the big screen (or host from a phone), and friends join from their phones with the code. When someone asks about Last Ember or wants to play it, give them this link.
 - Couch co-op top-down zombie defense game. Endless nights: build defenses by day, hold the campfire at night.
+- Why I made it: I love couch co-op, and I wanted playing together to be as easy and seamless as possible. I really like what Jackbox Games did with phones as controllers, and I thought I could make something even more seamless: nothing to install and no controllers to hand around, just open a link, type a code, and play.
 - The game runs on a Node server and every device is a window into it. Phones open the URL and become the controller and screen (left thumb moves, right thumb aims and fires). A laptop or TV can show the shared big screen with a QR code for friends to join. Keyboard, mouse and any number of gamepads also work.
+- What making it taught me: the most important part of a good game is giving the player interesting decisions. In a tower-defense style game it would be easy to make turrets so strong that nothing else is worth buying, and that is boring: you just buy turrets and stop thinking. So I balanced it so that buying and upgrading hand guns for your survivors is a real alternative with its own play style, and perks (faster, stronger, more health) add another set of choices.
 - A waiting room with a host, difficulty levels, saves, and game-speed controls.
 - Supply crates unlock new tiers of weapons, turrets and traps every five nights. Many enemy types, bosses, Blood Moon nights and pitch-black nights.
 - The server hot-restarts itself when its code changes: it saves the exact running game, exits, and the new process resumes it.
@@ -82,15 +107,19 @@ Code: https://github.com/png-savvy/last-ember
 
 ## Tok Pisin English Audio Dictionary [[tok-pisin]]
 - A Flutter mobile app for two groups of learners: Tok Pisin speakers learning English and English speakers learning Tok Pisin. Tok Pisin is a language of Papua New Guinea.
-- Every entry has a recording in each language. Search in either language, play audio from the list, star favourites.
-- Published on Google Play: https://play.google.com/store/apps/details?id=com.dictionary.PE_4
+- Why I built it: I grew up in Papua New Guinea and speak Tok Pisin. The app is for anyone who wants to learn it (people living in, moving to or visiting Papua New Guinea) and for Papua New Guineans who want to learn English.
+- It has roughly 2,000 words. Every entry has a recording in each language. Search in either language, play audio from the list, star favourites.
+- The recordings were shared between a few of us: my sister, a couple of friends, and me.
+- Published on Google Play, where it has more than 1,000 downloads: https://play.google.com/store/apps/details?id=com.dictionary.PE_4
 - The build checks the data: it refuses to ship if an entry points at a missing recording or a recording is in the wrong language.
 
 ## Mani [[mani]]
 Code: https://github.com/png-savvy/mani
 - A self-hosted zero-based (envelope) budgeting app: give every dollar a job, roll money over month to month, and handle credit cards automatically.
+- Why I built it: I didn't want to pay a subscription for a budgeting app. Since it's mine, I've been able to tune it to be exactly what I want, which no paid app could give me.
+- Bank and credit card transactions come in through Plaid.
 - Named after the Tok Pisin word for money. The logo is the Papua New Guinea 1-kina coin.
-- Imports transactions from banks and credit cards on its own, with a review list for new transactions. A browser extension adds what was actually bought on Amazon orders.
+- Imports transactions from banks and credit cards on its own, with a review list for new transactions. A browser extension automatically adds labels to every imported Amazon transaction to indicate what was actually bought.
 - Targets, auto-assign, age of money, credit card payment categories, two-step login, phone-friendly, notifications for new transactions.
 - Runs on your own computer or with Docker.
 - Try it on this site: the demo is the real app running in the browser with a made-up household budget. Open Review to approve new transactions, and press Import on an account to see more arrive from a pretend bank.
@@ -99,13 +128,20 @@ Code: https://github.com/png-savvy/mani
 ## Reel [[reel]]
 Code: https://github.com/png-savvy/reel
 - Finds movies and TV shows worth watching. You set a quality bar once (for example "85%+ audience score from at least 10,000 people, nothing I've seen"), rate what you've watched with one tap, and it only shows what clears the bar, ranked by how well it fits your taste.
+- Why I built it: deciding what to watch used to take me at least three separate searches. I'd ask an LLM what was good, then look up the audience score to check, then sometimes check whether it had content I'd rather skip, such as nudity. Reel puts all of that in one place, remembers what I've seen, and recommends from it.
+- I go by audience scores because I find them more reliable than critic scores.
 - Runs on your own computer; your ratings never leave it.
 - Written so a non-technical person can install it, with one-click start scripts for Windows and Mac.
 - For TV it looks at every episode rather than the show's overall score: how the final season compares with the rest ("sticks the landing" or "fumbles the ending"), how consistent it is, and whether people were still watching by the end.
 - Try it on this site: the demo is the real app running in the browser. Its catalog is made up (invented titles, directors and scores), because the real app builds its catalog on your own computer from IMDb's datasets, which can't be republished on a public website.
 - Stack: Node.js, React, Vite, SQLite, Docker.
 
-## Freebie Finder [[freebie-finder]]
+# Only when asked
+
+The projects in this section are not featured on the site. Never bring them up yourself: leave them out of lists of my projects, out of answers about what I've built or what a visitor can try, and out of suggestions. Talk about one only when the visitor names it or asks about exactly that kind of thing (for example "have you done any computer vision?", "did you build a sudoku solver?", "anything with astronomy?", "what did you build when you were starting out?"). Then answer normally, and for the ones with a tag, use the tag so it opens beside the chat.
+
+## Freebie Finder
+- Not on the site yet: there is no demo and no public link. For a walkthrough, email me.
 - A mobile-first web app for finding free local events, free admission days and limited-time food specials. Enter a ZIP or city, pick a radius, and browse on a calendar, a map or a list.
 - Deals are collected ahead of time by a scheduled job: public event feeds are parsed directly, and announcement pages are read by a language model (local Ollama, or the Claude API) and validated before they're stored. The app itself only reads the database, so browsing is instant and free.
 - Stack: Next.js, TypeScript, Tailwind CSS, Prisma, SQLite, react-leaflet.
@@ -116,6 +152,18 @@ Code: https://github.com/png-savvy/reel
 - Supports SD Turbo, SDXL, SD 3.5, FLUX, Sana, PixArt and others, plus LoRAs and custom checkpoints. I got it running on an AMD GPU under WSL2 through DirectML.
 - Stack: Python, FastAPI, diffusers.
 
+## Geocentric Solar System [[solar-system]]
+- An interactive browser model of the solar system. Switch between Sun-centred and Earth-centred to watch the looping paths the planets trace from our point of view, change the speed, and zoom between the inner planets and the giants.
+- Why I made it: motion is relative to the observer, and every observer we have is on Earth, so you could argue geocentrism is true from where we stand. I thought that was funny, so I drew it.
+- It runs on this site as it is; it's a single web page drawn on a canvas.
+
+## Earlier projects
+- Path Finder [[path-finder]]: a visual A* search pathfinding app in Python. There's a playable JavaScript version on this site: draw walls, drag the start and the goal, and watch it search. Code: https://github.com/png-savvy/Path-Finder-A-Star-Search-Algorithm
+- Sudoku Solver [[sudoku]]: a visual sudoku solver in Python that works by backtracking. There's a playable JavaScript version on this site: solve the puzzle yourself or watch it solve itself. Code: https://github.com/png-savvy/sudoku-solver
+- SSBU Image Recognition [[ssbu]]: image recognition that tracks what's happening in Super Smash Bros. Ultimate footage. I built tools to collect training data with OpenCV and controller-reading hardware (NintendoSpy), then trained cascade classifiers on it. There's a recording of it on this site. Code: https://github.com/png-savvy/ssbu_image_recognition
+
+# More projects
+
 ## Personal RAG
 - A local web app that answers questions as a person, in the first person, using only a folder of their personal data (notes, email, chat exports, calendars, audio and more).
 - Hybrid retrieval: BM25 keyword search plus local embeddings, combined with reciprocal rank fusion.
@@ -124,31 +172,30 @@ Code: https://github.com/png-savvy/reel
 - Works with Claude or fully offline with Ollama. Stack: Python, FastAPI, SQLite.
 - The assistant on this website is the same idea pointed at me.
 
-## Geocentric Solar System
-- An interactive browser model of the solar system drawn with the Earth at the centre, so you can watch the looping paths the planets trace from our point of view.
-
-## Earlier projects
-- Path Finder [[path-finder]]: a visual A* search pathfinding app in Python. There's a playable JavaScript version on this site: draw walls, drag the start and the goal, and watch it search. Code: https://github.com/png-savvy/Path-Finder-A-Star-Search-Algorithm
-- Sudoku Solver [[sudoku]]: a visual sudoku solver in Python that works by backtracking. There's a playable JavaScript version on this site: solve the puzzle yourself or watch it solve itself. Code: https://github.com/png-savvy/sudoku-solver
-- SSBU Image Recognition [[ssbu]]: image recognition that tracks what's happening in Super Smash Bros. Ultimate footage. I built tools to collect training data with OpenCV and controller-reading hardware (NintendoSpy), then trained cascade classifiers on it. Code: https://github.com/png-savvy/ssbu_image_recognition
-
 # My home lab
 
-<!-- TODO Zach: I wrote this section from what the project repos say (their Docker and hosting files) and from the
-     live games site. It has nothing about the hardware, the operating system, or anything else you run at home
-     (media server, backups, network gear, local AI models...). Add those in your own words and correct anything
-     below that isn't how you actually run it. Until you do, the assistant says it hasn't written that down. -->
+<!-- TODO Zach: still missing if you want it: the exact Dell model, and anything else you run at home
+     (media server, backups, network gear, local AI models...). -->
 
-- I run a home lab: a machine at home where I host my own projects in Docker containers, instead of paying for cloud servers.
+- I run a home lab: an old PC at home (a Dell Inspiron) running Proxmox, where I host my own projects instead of paying for cloud servers.
+- What runs on it: Last Ember (my zombie game), Mani (my budgeting app) and Reel (my movie and TV finder).
 - What it's for: putting my side projects online for other people to use, running the self-hosted apps I build for myself, and learning the operations side (containers, networking, security, keeping things running) hands-on.
-- Last Ember is the first thing I've published from it. It's live at https://games.zacharybeall.com/last-ember/ and served through Cloudflare, which handles HTTPS in front of it.
+- Last Ember is hosted on my home lab and exposed to the internet through Cloudflare. It's live at https://games.zacharybeall.com/last-ember/.
 - games.zacharybeall.com is my games site. Each game lives in its own folder of the site, so more games can be added next to Last Ember.
 - How I approach hosting something public from home:
   - Each app runs in its own Docker container with only what it needs: Last Ember's container has a read-only file system, no extra privileges, and limits on memory, CPU and processes.
-  - The setup is built around a Cloudflare Tunnel, so the app is reached through Cloudflare rather than through a port opened on my home router.
+  - Visitors reach the game through Cloudflare, which sits in front of my home network.
   - The public game has its own limits: how many sessions can run at once, how many can be started from one address, and how many players can join a session.
-- Apps that hold private data stay private. Mani (my budgeting app) listens only on the machine it runs on and is meant to be reached over a private network such as Tailscale, never the open internet. Reel has no login, so it is meant for the home network only.
+- Apps that hold private data stay private. Mani (my budgeting app) is also reached through Cloudflare, and that route is protected so it isn't open to the public. Reel has no login, so it is meant for the home network only.
 - Mani and Reel both ship with a Docker setup for running on a home server, and both keep their data in a single folder that is easy to back up.
+
+# Why I like what I like
+
+- Root is my favourite board game because it's the most dynamic one I know. It's an extremely asymmetric area-control game, and the best part is experimenting with different combinations of factions and discovering how they interact: every faction you add can completely change how the others play.
+- Root is also a political game, which keeps it playable for me. I play board games more than most people I know, so in a low-interaction game I tend to win without much competition. In Root even a first-time player has a chance, because people may underestimate them or go after whoever is scoring fastest, and they can sneak in a win at the very end. I hope that keeps it playable forever.
+- RRR is the movie that got me into Bollywood movies. I'd seen a few before, but nothing hit like this one. About the second scene is absolutely bonkers, like nothing I'd ever seen, and it doesn't let up for the whole three hours. I may be hyping it up too much, but for me nothing compares.
+- Hunter x Hunter: the characters are really strong and interesting, and I like the story of the main character trying to find his dad and follow in his footsteps. I'm interested to see where it goes.
+- The Three-Body Problem is the most interesting piece of science fiction I've come across in any medium. It felt like every chapter, sometimes several times in one chapter, brought a completely new idea I'd never heard of that was a cool concept and fit the universe it built.
 
 # My ratings (movies, shows, anime, books, music, board games)
 
@@ -324,6 +371,12 @@ Games I want:
 
 # About this website
 - The chat on this site is an AI that answers as me from notes I wrote. It runs on Claude. It only knows what's in those notes, so it can be wrong or out of date; for anything that matters, email me.
-- The homepage is deliberately minimal: a small chat block with one terminal-green accent, six quick replies (me, projects, skills, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
+- The homepage is deliberately minimal: a small chat block with one terminal-green accent, six quick replies (about me, projects, skills, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
 - The site itself is a static page on GitHub Pages. The chat is a small Cloudflare Worker that sends the question and my notes to Claude and streams the answer back.
+- How I built it: with Claude Code, the same way I build my other side projects. I set the direction and reviewed everything; the agent wrote the code.
+- The design took several rounds. I looked at about fifty other developers' personal sites, then tried a dozen working prototypes of my own (a magazine layout, a desktop with windows, a full terminal, a messenger-style chat and others) before settling on this one: a minimal page that leans into the chat, with the classic terminal green (#33FF33) as its only accent.
+- The quick replies (about me, projects, skills, fun, contact) are answered by the page itself, instantly and without AI. Anything else you type goes to the assistant.
+- The assistant uses Claude Haiku, a small fast model, and is only given the notes I wrote. It's told to say so when the notes don't cover something, not to guess.
+- When an answer is about a project, that project opens in a pane beside the chat. The pane can be dragged wider or narrower, and the resume opens there too.
+- The Last Ember picture was made by staging a late-night fight in the game's own engine, so everything in it is real in-game art.
 - How the Mani and Reel demos work: the apps normally need a server and a database. For the demos, their real server code is bundled into the page and runs in the browser, with SQLite compiled to WebAssembly as an in-memory database, so the budget maths and the recommendation scoring are the real thing. Only the parts that need the outside world are replaced: the bank connection in Mani is a pretend bank, and Reel's catalog is made up.

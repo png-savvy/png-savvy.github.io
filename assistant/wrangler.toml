@@ -13,3 +13,15 @@ ALLOWED_ORIGINS = "https://zacharybeall.com,https://www.zacharybeall.com,https:/
 # CHAT_EFFORT = "low"
 
 # The API key is a secret, never a var:  npx wrangler secret put ANTHROPIC_API_KEY
+
+# The site's log: what was asked, what could not be answered, what visitors opened. See track.js and schema.sql.
+[[d1_databases]]
+binding = "DB"
+database_name = "talk-to-zach"
+database_id = "999fdc1c-a442-4f57-a183-2c948be9ee93"
+
+# Daily summary to my phone, 14:00 UTC (8 am Central in winter, 9 am in summer).
+[triggers]
+crons = ["0 14 * * *"]
+
+# Phone alerts go through ntfy. The topic name is a secret:  npx wrangler secret put NTFY_TOPIC

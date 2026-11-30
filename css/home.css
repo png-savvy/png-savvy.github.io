@@ -47,9 +47,11 @@ h1 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 27px; let
 .res.err { color: #e8825f; }
 .sys { color: var(--dim); font-size: 0.93em; margin-top: 4px; }
 .row, .kv { display: grid; gap: 0 14px; font-size: 0.95em; }
-.row { grid-template-columns: 9.5em minmax(0, 1fr); } .kv { grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); }
+.row { grid-template-columns: 7em minmax(0, 1fr); } .kv { grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); }
 .row button { font-family: var(--mono); justify-self: start; }
-.row span { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The description is short enough to fit on one line at full width; when the chat is narrow it wraps, never cuts off. */
+.row { align-items: baseline; padding: 1px 0; }
+.row span { color: var(--dim); text-wrap: pretty; }
 .kv span { color: var(--dim); font-family: var(--mono); font-size: 0.93em; padding-top: 0.1em; }
 .caret { display: inline-block; width: 0.55em; height: 1.05em; background: var(--acc); vertical-align: -0.18em; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -66,16 +68,27 @@ h1 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 27px; let
 .keys button { cursor: pointer; border: 1px solid var(--faint); background: transparent; color: var(--ink); border-radius: 999px; padding: 3px 13px; }
 .keys button:hover, .keys button:focus-visible { border-color: var(--acc); color: var(--bright); outline: 0; }
 .keys .dots { color: var(--dim); }
-.more { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 10px; font-size: 14px; }
+/* While its menu is open, "more" stays lit. */
+.keys .dots[aria-expanded="true"] { border-color: var(--acc); color: var(--acc); }
+.more { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-top: 10px; font-size: 14px; }
 .more[hidden] { display: none; }
-.more button { cursor: pointer; border: 0; background: transparent; padding: 0; color: var(--dim); text-align: left; }
-.more button::before { content: "› "; color: var(--acc); }
-.more button.run { font-family: var(--mono); font-size: 0.93em; }
+/* Every line is the same height with its mark in the same fixed-width slot, whether it is a command (mono) or a question. */
+.more button { cursor: pointer; border: 0; background: transparent; padding: 0; color: var(--dim); text-align: left; display: flex; align-items: baseline; font-size: 14px; line-height: 24px; }
+.more button::before { content: "›"; flex: none; width: 16px; font-family: var(--mono); font-size: 13px; color: var(--acc); }
+.more button.run { font-family: var(--mono); font-size: 13px; }
 .more button:hover, .more button:focus-visible { color: var(--bright); outline: 0; }
 .fine { flex: none; margin: 10px 0 0; font-size: 11.5px; color: var(--dim); opacity: 0.85; }
 
 /* The app beside the chat */
 .stage { min-width: 0; min-height: 0; overflow: hidden; }
+/* The edge between the chat and the pane can be dragged. It sits in the gap just left of the pane. */
+.grip { position: fixed; top: 0; bottom: 0; right: var(--pane); width: 20px; z-index: 6; cursor: col-resize; touch-action: none; opacity: 0; visibility: hidden; transition: opacity 0.2s; outline: 0; }
+body.split .grip { opacity: 1; visibility: visible; transition: opacity 0.3s 0.5s; }
+.grip::after { content: ""; position: absolute; left: 9px; top: 50%; width: 2px; height: 44px; margin-top: -22px; border-radius: 2px; background: var(--faint); transition: background 0.15s, height 0.15s, margin-top 0.15s; }
+.grip:hover::after, .grip:focus-visible::after, body.sizing .grip::after { background: var(--acc); height: 72px; margin-top: -36px; }
+/* While dragging: follow the pointer exactly, and keep the app in the pane from swallowing the drag. */
+body.sizing, body.sizing .term { transition: none; cursor: col-resize; user-select: none; }
+body.sizing .screen > * { pointer-events: none; }
 .pane { display: flex; flex-direction: column; width: var(--pane); height: 100%; padding: 24px 24px 24px 0; opacity: 0; transform: translateX(28px); transition: opacity 0.3s, transform var(--slide) var(--ease); }
 body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, transform var(--slide) var(--ease); }
 .pane header { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 2px 10px; color: var(--dim); font-size: 13px; }
@@ -88,12 +101,31 @@ body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, 
 .screen > .ready { opacity: 1; }
 .screen iframe, .screen video { width: 100%; height: 100%; border: 0; }
 .screen video { object-fit: contain; background: #000; }
+/* A phone recording with its story: the video keeps its own shape on the left, the notes take the rest. */
+.told { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 56px); padding: clamp(20px, 3vw, 40px); min-height: 0; overflow: hidden; background: #050706; }
+.told-media { flex: none; height: 100%; max-height: 760px; display: flex; align-items: center; }
+.screen .told video { width: auto; height: 100%; max-width: 100%; border: 1px solid var(--faint); border-radius: 22px; background: #000; cursor: pointer; }
+.told-notes { flex: 0 1 400px; min-width: 0; max-height: 100%; overflow-y: auto; color: var(--ink); }
+.told-notes small { font-family: var(--mono); color: var(--acc); }
+.told-notes h2 { margin: 2px 0 14px; font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -0.01em; color: var(--bright); text-wrap: balance; }
+.told-notes p { margin: 0 0 12px; line-height: 1.55; }
+.told-notes dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 18px 0 20px; font-family: var(--mono); font-size: 13px; }
+.told-notes dt { color: var(--dim); } .told-notes dd { margin: 0; }
 .poster { position: relative; display: grid; align-items: end; background: #000 center / cover no-repeat; color: #f2f5f3; }
 .poster::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(5, 8, 6, 0.96)); }
 .poster-in { position: relative; padding: 32px; max-width: 620px; }
 .poster-in small { font-family: var(--mono); color: var(--acc); text-transform: lowercase; }
 .poster-in h2 { margin: 2px 0 6px; font-weight: 400; font-size: clamp(28px, 3.6vw, 46px); letter-spacing: -0.01em; }
 .poster-in p { margin: 0 0 16px; }
+/* With a story: the picture whole at the top, the words under it on the page colour. */
+.poster.has-story { display: flex; flex-direction: column; background: #050706; overflow: auto; }
+.poster.has-story::before { display: none; }
+.poster.has-story img { flex: 1 1 0; min-height: 200px; width: 100%; object-fit: cover; object-position: 50% 42%; display: block; }
+.poster.has-story .poster-in { flex: none; max-width: 780px; padding: 22px 32px 26px; }
+.poster.has-story .poster-in h2 { font-size: clamp(26px, 2.8vw, 36px); }
+.poster.has-story .poster-in > p:first-of-type { color: var(--bright); font-size: 1.08em; }
+.poster-in p.why { margin: 0 0 12px; color: #c5cfc8; line-height: 1.55; }
+.poster-in p.why:last-of-type { margin-bottom: 20px; }
 .poster-go { display: inline-block; font-family: var(--mono); background: var(--acc); color: var(--acc-ink); text-decoration: none; padding: 8px 18px; border-radius: 6px; }
 .poster-go:hover, .poster-go:focus-visible { background: var(--bright); color: var(--acc-ink); }
 .poster-in em { display: block; margin-top: 12px; color: #9aa59e; font-size: 13px; }
@@ -115,5 +147,10 @@ body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, 
   .stage { position: fixed; inset: 0; z-index: 7; background: var(--bg); transform: translateY(100%); visibility: hidden; transition: transform 0.45s var(--ease), visibility 0s 0.45s; }
   body.split .stage { transform: none; visibility: visible; transition: transform 0.45s var(--ease), visibility 0s; }
   .pane { width: 100%; padding: 14px; opacity: 1; transform: none; }
+  .grip { display: none; }
+  .told { flex-direction: column; justify-content: flex-start; overflow: auto; }
+  .told-notes { max-height: none; overflow: visible; }
+  .told-media { height: 52vh; }
+  .told-notes { flex: none; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } body, .side, .term, .pane, .stage, .screen > * { transition: none !important; } }
