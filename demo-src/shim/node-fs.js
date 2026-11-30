@@ -1,0 +1,1 @@
+import { fs } from './node.js'; export default fs; export const { existsSync, mkdirSync, chmodSync, writeFileSync, appendFileSync, rmSync, unlinkSync, renameSync, readdirSync, readFileSync, statSync, createReadStream, promises } = fs;

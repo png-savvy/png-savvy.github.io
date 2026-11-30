@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zachary Beall — Minimal chat concepts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chat-api" content="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap">
+<style>
+/* Chat concept E: a small quiet block in the middle of the page (a name, the conversation, a prompt, six quick
+   replies), with only a hint of terminal. The same page comes in seven looks, switched from the top right corner:
+     1 Quiet    sans text, one green rule; the only terminal touch is the prompt mark
+     2 Slash    quick replies are /commands, your lines echo after a $, the heading has a cursor
+     3 Paper    light: ink on off-white, set in mono like a printout
+     4 Console  a soft card, mono throughout, replies as tabs; halfway to the full terminal
+     5 Editor   a code editor: a file tab, line numbers, your questions written as calls
+     6 Bubbles  the least terminal: your lines are green bubbles, replies are chips
+     7 Forest   deep green page, large serif type, gold accent; no boxes at all
+   Each look sets the variables below and a few rules of its own at the end. */
+body { --bg: #0a0c0b; --ink: #bcc8c0; --bright: #eef4f0; --dim: #66736b; --faint: #1f2622; --acc: #00d75f; --acc-ink: #03130a; --card: transparent;
+  --text: "IBM Plex Sans", system-ui, sans-serif; --head: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; --size: 15.5px; }
+body[data-v="1"] { --acc: var(--quiet-acc, #00d75f); }
+body[data-v="2"] { --bg: #0f1113; --ink: #c3c9cf; --bright: #f4f6f8; --dim: #707a84; --faint: #23282e; --acc: #3ddc84; }
+body[data-v="3"] { --bg: #f3f0e7; --ink: #33362f; --bright: #10120e; --dim: #84887c; --faint: #d8d3c4; --acc: #1c8a4b; --acc-ink: #fff; --text: var(--mono); --head: var(--mono); --size: 14px; color-scheme: light; }
+body[data-v="5"] { --bg: #0e1116; --ink: #aab4c0; --bright: #e6ebf1; --dim: #5b6673; --faint: #1e242d; --acc: #7ee787; --card: #12161c; --text: var(--mono); --head: var(--mono); --size: 14px; }
+body[data-v="6"] { --bg: #0f1211; --ink: #c9d1cc; --bright: #f3f6f4; --dim: #7a857e; --faint: #1f2623; --acc: #4ade80; --acc-ink: #06210f; }
+body[data-v="7"] { --bg: #0c2118; --ink: #d6e3d8; --bright: #f7f1e1; --dim: #86a892; --faint: #1c3b2c; --acc: #f2c14e; --acc-ink: #2a1c00; --text: "Fraunces", Georgia, serif; --head: "Fraunces", Georgia, serif; --size: 18px; }
+body[data-v="4"] { --bg: #0a0d0c; --ink: #b4c2b9; --bright: #e9f1ec; --dim: #64736a; --faint: #212a26; --acc: #57d98a; --card: #111614; --text: var(--mono); --head: var(--mono); --size: 14px; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { color-scheme: dark; background: var(--bg); color: var(--ink); font-family: var(--text); font-size: var(--size); line-height: 1.6; display: grid; grid-template-columns: minmax(0, 1fr); transition: background 0.25s; }
+body.split { grid-template-columns: minmax(380px, 34vw) minmax(0, 1fr); }
+button { font: inherit; color: inherit; }
+a { color: var(--acc); text-underline-offset: 3px; }
+::selection { background: var(--acc); color: var(--acc-ink); }
+
+.looks { position: fixed; top: 12px; right: 14px; z-index: 6; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; font-family: var(--mono); font-size: 12px; }
+.looks button { cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--dim); border-radius: 999px; padding: 2px 10px; }
+.looks button:hover { color: var(--bright); }
+.looks button.on { color: var(--bright); border-color: var(--faint); }
+/* Greens to try on the Quiet look */
+.greens { position: fixed; top: 44px; right: 18px; z-index: 6; display: none; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 420px; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+body[data-v="1"]:not(.split) .greens { display: flex; }
+.greens button { cursor: pointer; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bg); outline: 1px solid var(--faint); padding: 0; }
+.greens button.on { outline: 2px solid var(--bright); }
+body.split .looks { display: none; }
+
+.shell { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 24px; }
+.block { display: flex; gap: 40px; align-items: center; width: 100%; max-width: 660px; }
+body.split .block { max-width: none; }
+.side { flex: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
+.side a { color: var(--dim); text-decoration: none; }
+.side a:hover, .side a:focus-visible { color: var(--bright); }
+body.split .side { display: none; }
+.term { flex: 1; min-width: 0; display: flex; flex-direction: column; max-height: min(78vh, 700px); border-left: 3px solid var(--acc); padding-left: 24px; background: var(--card); }
+body.split .term { max-height: calc(100vh - 48px); }
+.term > header { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+h1 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 27px; letter-spacing: -0.01em; color: var(--bright); }
+.tag { margin: 2px 0 0; color: var(--dim); font-size: 14px; }
+.pill { cursor: pointer; flex: none; border: 1px solid var(--faint); background: transparent; color: var(--dim); border-radius: 999px; padding: 1px 11px; font-size: 12px; }
+.pill:hover, .pill:focus-visible { color: var(--bright); border-color: var(--dim); outline: 0; }
+
+/* Conversation */
+.out { flex: 1; min-height: 0; overflow-y: auto; margin: 16px 0 12px; padding-right: 14px; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+#lines:empty { display: none; }
+.line { overflow-wrap: anywhere; }
+.cmd { color: var(--bright); margin-top: 16px; font-family: var(--mono); font-size: 0.93em; }
+#lines > .cmd:first-child { margin-top: 0; }
+.ps { color: var(--acc); user-select: none; }
+.ps::before { content: "› "; }
+.res { margin-top: 4px; }
+.res p { margin: 0 0 10px; } .res ul { margin: 0 0 10px; padding-left: 20px; } .res > :last-child { margin-bottom: 0; }
+.res a.app, .row button { all: unset; cursor: pointer; color: var(--acc); border-bottom: 1px dashed var(--acc); }
+.res a.app:hover, .row button:hover, .res a.app:focus-visible, .row button:focus-visible { background: var(--acc); color: var(--acc-ink); }
+.res.err { color: #e8825f; }
+.sys { color: var(--dim); font-size: 0.93em; margin-top: 4px; }
+.row, .kv { display: grid; gap: 0 14px; font-size: 0.95em; }
+.row { grid-template-columns: 9.5em minmax(0, 1fr); } .kv { grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); }
+.row button { font-family: var(--mono); justify-self: start; }
+.row span { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv span { color: var(--dim); font-family: var(--mono); font-size: 0.93em; padding-top: 0.1em; }
+.caret { display: inline-block; width: 0.55em; height: 1.05em; background: var(--acc); vertical-align: -0.18em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Prompt and quick replies */
+.prompt { flex: none; display: flex; align-items: center; gap: 10px; border: 1px solid var(--faint); border-radius: 10px; padding: 11px 14px; font-family: var(--mono); }
+.prompt:focus-within { border-color: var(--acc); }
+.prompt .ps::before { content: "›"; }
+.prompt input { flex: 1; min-width: 0; font: inherit; background: transparent; border: 0; outline: 0; color: var(--bright); caret-color: var(--acc); }
+.prompt input::placeholder { color: var(--dim); }
+.prompt button { all: unset; cursor: pointer; color: var(--dim); }
+.prompt button:hover, .prompt button:focus-visible { color: var(--acc); }
+.keys { flex: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-family: var(--mono); font-size: 13px; }
+.keys button { cursor: pointer; border: 1px solid var(--faint); background: transparent; color: var(--ink); border-radius: 999px; padding: 3px 13px; }
+.keys button:hover, .keys button:focus-visible { border-color: var(--acc); color: var(--bright); outline: 0; }
+.keys .dots { color: var(--dim); }
+.more { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 10px; font-size: 14px; }
+.more[hidden] { display: none; }
+.more button { cursor: pointer; border: 0; background: transparent; padding: 0; color: var(--dim); text-align: left; }
+.more button::before { content: "› "; color: var(--acc); }
+.more button.run { font-family: var(--mono); font-size: 0.93em; }
+.more button:hover, .more button:focus-visible { color: var(--bright); outline: 0; }
+.fine { flex: none; margin: 10px 0 0; font-size: 11.5px; color: var(--dim); opacity: 0.85; }
+
+/* The app beside the chat */
+.stage { display: none; flex-direction: column; min-width: 0; min-height: 0; padding: 24px 24px 24px 0; }
+body.split .stage { display: flex; }
+.stage header { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 2px 10px; color: var(--dim); font-size: 13px; }
+.stage header b { color: var(--bright); font-weight: 500; font-family: var(--mono); }
+.stage header span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen { flex: 1; min-height: 0; display: grid; border: 1px solid var(--faint); border-radius: 10px; overflow: hidden; background: #000; }
+.screen iframe, .screen video { width: 100%; height: 100%; border: 0; }
+.poster { position: relative; display: grid; align-items: end; background: #000 center / cover no-repeat; color: #f2f5f3; }
+.poster::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 10%, rgba(5, 8, 6, 0.95)); }
+.poster-in { position: relative; padding: 32px; max-width: 620px; }
+.poster-in small { font-family: var(--mono); color: #6ee7a0; text-transform: lowercase; }
+.poster-in h2 { margin: 2px 0 6px; font-weight: 400; font-size: clamp(28px, 3.6vw, 46px); letter-spacing: -0.01em; }
+.poster-in p { margin: 0 0 16px; }
+.poster-go { display: inline-block; font-family: var(--mono); background: #6ee7a0; color: #07130c; text-decoration: none; padding: 8px 18px; border-radius: 6px; margin-right: 12px; }
+.poster-in em { color: #9aa59e; font-size: 13px; }
+
+/* ---- Look 2, Slash: commands with a slash, lines after a $, a cursor on the name ---- */
+body[data-v="2"] .term { border-left: 0; padding-left: 0; }
+body[data-v="2"] h1::after { content: ""; display: inline-block; width: 0.5em; height: 0.9em; margin-left: 6px; background: var(--acc); vertical-align: -0.06em; animation: blink 1s steps(1) infinite; }
+body[data-v="2"] .ps::before { content: "$ "; }
+body[data-v="2"] .prompt .ps::before { content: "$"; }
+body[data-v="2"] .res { border-left: 2px solid var(--faint); padding-left: 14px; margin-top: 6px; }
+body[data-v="2"] .keys button { border-radius: 6px; padding: 2px 10px; background: var(--faint); border-color: transparent; }
+body[data-v="2"] .keys button::before { content: "/"; color: var(--acc); }
+body[data-v="2"] .keys .dots::before { content: ""; }
+body[data-v="2"] .prompt { border-radius: 6px; }
+
+/* ---- Look 3, Paper: a printout ---- */
+body[data-v="3"] .term { border-left: 0; padding-left: 0; }
+body[data-v="3"] h1 { font-weight: 600; font-size: 22px; border-bottom: 2px solid var(--bright); padding-bottom: 8px; }
+body[data-v="3"] .term > header { align-items: flex-start; }
+body[data-v="3"] .ps::before { content: "> "; }
+body[data-v="3"] .prompt .ps::before { content: ">"; }
+body[data-v="3"] .cmd { font-weight: 600; font-size: 1em; }
+body[data-v="3"] .prompt { border: 0; border-top: 1px solid var(--bright); border-bottom: 1px solid var(--bright); border-radius: 0; padding: 10px 2px; }
+body[data-v="3"] .keys { gap: 2px 0; }
+body[data-v="3"] .keys button { border: 0; padding: 0; border-radius: 0; text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; }
+body[data-v="3"] .keys button:not(:last-child)::after { content: "·"; display: inline-block; margin: 0 10px; color: var(--dim); text-decoration: none; }
+body[data-v="3"] .keys button:hover { color: var(--acc); }
+
+/* ---- Look 4, Console: a soft card, with the replies as tabs along its bottom edge ---- */
+body[data-v="4"] .side { display: none; }
+body[data-v="4"] .term { border: 1px solid var(--faint); border-radius: 14px; padding: 0; overflow: hidden; }
+body[data-v="4"] .term > header { padding: 12px 18px; border-bottom: 1px solid var(--faint); align-items: center; }
+body[data-v="4"] h1 { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+body[data-v="4"] h1::before { content: "● "; color: var(--acc); }
+body[data-v="4"] .tag { display: none; }
+body[data-v="4"] .out { margin: 0; padding: 16px 18px 8px; }
+body[data-v="4"] #lines:empty { display: block; }
+body[data-v="4"] #lines:empty::before { content: "Software engineer in Fort Worth. Ask me something, or pick a tab below."; color: var(--dim); }
+body[data-v="4"] .ps::before { content: "you › "; color: var(--dim); }
+body[data-v="4"] .prompt .ps::before { content: "›"; color: var(--acc); }
+body[data-v="4"] .cmd { font-size: 1em; }
+body[data-v="4"] .prompt { border: 0; border-top: 1px solid var(--faint); border-radius: 0; padding: 12px 18px; }
+body[data-v="4"] .more { padding: 0 18px 10px; margin: 0; }
+body[data-v="4"] .keys { margin: 0; gap: 0; border-top: 1px solid var(--faint); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+body[data-v="4"] .keys button { flex: 1; border: 0; border-right: 1px solid var(--faint); border-radius: 0; padding: 9px 12px; white-space: nowrap; }
+body[data-v="4"] .keys button:last-child { border-right: 0; }
+body[data-v="4"] .keys button:hover, body[data-v="4"] .keys button:focus-visible { background: var(--faint); }
+body[data-v="4"] .fine { padding: 0 18px 10px; margin: 0; order: -1; display: none; }
+
+
+/* ---- Look 5, Editor: a file tab, numbered lines, questions written as calls ---- */
+body[data-v="5"] .side { display: none; }
+body[data-v="5"] .term { border: 1px solid var(--faint); border-radius: 8px; padding: 0; overflow: hidden; }
+body[data-v="5"] .term > header { padding: 0 10px 0 0; border-bottom: 1px solid var(--faint); align-items: center; background: var(--bg); }
+body[data-v="5"] h1 { font-size: 13px; letter-spacing: 0; color: var(--bright); background: var(--card); padding: 9px 16px; border-top: 2px solid var(--acc); border-right: 1px solid var(--faint); }
+body[data-v="5"] h1::after { content: "  ·  zach.md"; color: var(--dim); }
+body[data-v="5"] .tag { display: none; }
+body[data-v="5"] .out { margin: 0; padding: 12px 16px 8px 0; counter-reset: ln; }
+body[data-v="5"] #lines:empty { display: block; }
+body[data-v="5"] #lines:empty::before { content: "# Software engineer in Fort Worth. Ask me something, or pick a reply below."; color: var(--dim); padding-left: 3.4em; }
+body[data-v="5"] #lines > .line { position: relative; padding-left: 3.4em; counter-increment: ln; margin-top: 0; }
+body[data-v="5"] #lines > .line::before { content: counter(ln); position: absolute; left: 0; width: 2.4em; text-align: right; color: var(--dim); opacity: 0.6; }
+body[data-v="5"] #lines > .cmd { margin-top: 12px; color: #e3b341; font-size: 1em; }
+body[data-v="5"] #lines > .cmd:first-child { margin-top: 0; }
+body[data-v="5"] .cmd .ps::before { content: 'ask("'; color: var(--acc); }
+body[data-v="5"] .cmd::after { content: '")'; color: var(--acc); }
+body[data-v="5"] .sys::before { content: "# "; }
+body[data-v="5"] .prompt { border: 0; border-top: 1px solid var(--faint); border-radius: 0; padding: 11px 16px; background: var(--bg); }
+body[data-v="5"] .prompt .ps::before { content: ">"; }
+body[data-v="5"] .more { padding: 8px 16px 0; margin: 0; background: var(--bg); }
+body[data-v="5"] .keys { margin: 0; padding: 8px 12px 10px; background: var(--bg); gap: 4px; }
+body[data-v="5"] .keys button { border: 0; border-radius: 4px; padding: 1px 9px; color: var(--acc); }
+body[data-v="5"] .keys button::after { content: "()"; color: var(--dim); }
+body[data-v="5"] .keys .dots::after { content: ""; }
+body[data-v="5"] .keys button:hover, body[data-v="5"] .keys button:focus-visible { background: var(--faint); }
+body[data-v="5"] .fine { display: none; }
+
+/* ---- Look 6, Bubbles: the least terminal ---- */
+body[data-v="6"] .term { border-left: 0; padding-left: 0; }
+body[data-v="6"] #lines { display: flex; flex-direction: column; gap: 10px; }
+body[data-v="6"] .cmd { align-self: flex-end; max-width: 85%; margin: 6px 0 0; font-family: var(--text); font-size: 1em; font-weight: 500; background: var(--acc); color: var(--acc-ink); padding: 7px 15px; border-radius: 18px 18px 4px 18px; }
+body[data-v="6"] .cmd .ps { display: none; }
+body[data-v="6"] .res, body[data-v="6"] .sys { margin-top: 0; }
+body[data-v="6"] .prompt { border-radius: 999px; padding: 10px 8px 10px 18px; font-family: var(--text); background: var(--faint); border-color: transparent; }
+body[data-v="6"] .prompt .ps { display: none; }
+body[data-v="6"] .prompt button { width: 32px; height: 32px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); text-align: center; line-height: 32px; }
+body[data-v="6"] .keys { font-family: var(--text); font-size: 14px; }
+body[data-v="6"] .keys button { background: var(--faint); border-color: transparent; padding: 4px 14px; text-transform: capitalize; }
+body[data-v="6"] .keys button:hover, body[data-v="6"] .keys button:focus-visible { background: var(--acc); color: var(--acc-ink); }
+
+/* ---- Look 7, Forest: big serif type on deep green, no boxes ---- */
+body[data-v="7"] .block { max-width: 780px; }
+body[data-v="7"] .side { font-family: var(--mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+body[data-v="7"] .term { border-left: 0; padding-left: 0; }
+body[data-v="7"] h1 { font-size: clamp(38px, 6vw, 62px); line-height: 1; letter-spacing: -0.02em; font-weight: 400; }
+body[data-v="7"] .tag { font-size: 18px; margin-top: 10px; }
+body[data-v="7"] .pill { font-family: var(--mono); }
+body[data-v="7"] .cmd { font-family: var(--mono); font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acc); margin-top: 22px; }
+body[data-v="7"] .ps::before { content: "Q  "; }
+body[data-v="7"] .res { font-size: 1.05em; line-height: 1.5; }
+body[data-v="7"] .row, body[data-v="7"] .kv { font-family: var(--text); font-size: 0.9em; }
+body[data-v="7"] .prompt { border: 0; border-bottom: 2px solid var(--bright); border-radius: 0; padding: 8px 0; font-family: var(--text); font-size: 22px; }
+body[data-v="7"] .prompt:focus-within { border-color: var(--acc); }
+body[data-v="7"] .prompt .ps { display: none; }
+body[data-v="7"] .prompt input { font-style: italic; }
+body[data-v="7"] .keys { gap: 4px 20px; margin-top: 14px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12.5px; }
+body[data-v="7"] .keys button { border: 0; padding: 0; border-radius: 0; border-bottom: 1px solid var(--acc); }
+body[data-v="7"] .keys button:hover, body[data-v="7"] .keys button:focus-visible { color: var(--acc); }
+body[data-v="7"] .more { font-size: 17px; font-style: italic; }
+
+@media (max-width: 900px) {
+  body.split { grid-template-columns: minmax(0, 1fr); }
+  .shell { align-items: stretch; padding: 44px 16px 16px; }
+  .block { flex-direction: column; align-items: stretch; gap: 12px; }
+  .side { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; order: 2; }
+  .term { max-height: none; flex: 1; min-height: 0; padding-left: 16px; }
+  .looks { right: 8px; left: 8px; justify-content: center; }
+  .stage { position: fixed; inset: 0; z-index: 7; background: var(--bg); padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .caret, body[data-v="2"] h1::after { animation: none; } body { transition: none; } }
+</style>
+</head>
+<body data-v="1">
+<div class="looks" id="looks" aria-label="Choose a look"></div>
+<div class="greens" id="greens" aria-label="Choose a green"><span id="gname"></span></div>
+<main class="shell">
+  <div class="block">
+    <nav class="side" aria-label="Links">
+      <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+      <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="index.html">Concepts</a>
+    </nav>
+    <section class="term">
+      <header>
+        <div><h1>Hi, I'm Zachary</h1><p class="tag">Software engineer. Ask me something, or open what I've built.</p></div>
+        <button class="pill" id="clear">New chat</button>
+      </header>
+      <div class="out" id="out"><div id="lines" aria-live="polite"></div></div>
+      <form class="prompt" id="form">
+        <span class="ps"></span>
+        <input id="in" maxlength="600" autocomplete="off" spellcheck="false" placeholder="Ask me something…" aria-label="Ask a question or type a command">
+        <button aria-label="Send">⏎</button>
+      </form>
+      <div class="more" id="more" hidden></div>
+      <div class="keys" id="keys" aria-label="Quick replies"></div>
+      <p class="fine">Questions are answered by an AI from notes I wrote. It can be wrong; for anything that matters, email me.</p>
+    </section>
+  </div>
+</main>
+<section class="stage" aria-label="Open project">
+  <header><b id="sname"></b><span id="snote"></span><button class="pill" id="close">Close</button></header>
+  <div class="screen" id="screen"></div>
+</section>
+
+<script src="../js/projects.js"></script>
+<script src="../js/site.js" data-base="../"></script>
+<script>
+(function () {
+  const { el, bySlug, projects } = Site;
+  const out = document.getElementById("out"), lines = document.getElementById("lines"), form = document.getElementById("form"), input = document.getElementById("in");
+  const more = document.getElementById("more");
+  const past = []; let at = 0;
+  const asked = new Set();
+  let opened = null, recent = [];
+
+  const down = () => { out.scrollTop = out.scrollHeight; };
+  const print = (cls, text) => { const d = el("div", "line " + cls, text); lines.append(d); down(); return d; };
+  function echo(text) {
+    const d = el("div", "line cmd");
+    d.append(el("span", "ps"), text); // each look draws its own prompt mark in .ps
+    lines.append(d); down();
+  }
+  /** Lines of "label   value", the label dimmed. A value may be [text, href] to make it a link. */
+  function table(rows) {
+    const box = el("div", "line res");
+    for (const [key, value] of rows) {
+      const row = el("div", "kv"), cell = el("div");
+      if (Array.isArray(value)) { const a = el("a", null, value[0]); a.href = value[1]; if (!value[1].startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; } cell.append(a); }
+      else cell.textContent = value;
+      row.append(el("span", null, key), cell);
+      box.append(row);
+    }
+    lines.append(box); down();
+  }
+
+  function banner() {}
+
+  // ---- Opening things ----
+  function open(p, quiet) {
+    opened = p.slug;
+    document.getElementById("sname").textContent = "~/projects/" + p.slug;
+    document.getElementById("snote").textContent = (p.demo && p.demo.note) || p.blurb;
+    document.getElementById("screen").replaceChildren(Site.view(p));
+    document.body.classList.add("split");
+    if (!quiet) print("sys", p.name + " is open" + (innerWidth > 900 ? " on the right" : "") + ".");
+    suggest();
+  }
+  function close() {
+    if (!opened) return;
+    opened = null;
+    document.getElementById("screen").replaceChildren();
+    document.body.classList.remove("split");
+    suggest();
+  }
+  document.getElementById("close").addEventListener("click", () => { close(); input.focus(); });
+  const flat = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const find = (name) => projects.find((p) => [p.slug, p.name, ...(p.aliases || [])].some((n) => flat(n) === flat(name)))
+    || projects.find((p) => flat(p.slug).includes(flat(name)) || flat(p.name).includes(flat(name)));
+
+  // ---- Commands the page answers by itself (instant, no AI call) ----
+  const commands = {
+    me() {
+      table([
+        ["name", "Zachary Beall (Zach is fine)"],
+        ["now", "Royal Caribbean, Omnichannel Engineer: chatbots on LivePerson and with LLMs (2024 to present)"],
+        ["before", "JP Morgan Chase, Data Engineer: Hadoop, Spark, Hive, Kafka, a lot of SQL (2021 to 2024)"],
+        ["school", "Dallas Baptist University, B.S. Mathematics and Computer Science, 2021"],
+        ["from", "Grew up in Papua New Guinea; in Dallas-Fort Worth since college"],
+        ["goal", "Use AI to solve problems and automate as much as possible"],
+      ]);
+    },
+    projects() {
+      const box = el("div", "line res");
+      for (const p of projects) {
+        const row = el("div", "row"), b = el("button", null, p.slug);
+        b.addEventListener("click", () => run("open " + p.slug));
+        row.append(b, el("span", null, Site.verb(p).toLowerCase() + " · " + p.blurb));
+        box.append(row);
+      }
+      lines.append(box);
+      print("sys", "Click a name, or type open <name>, to run it beside the chat.");
+    },
+    skills() {
+      table([
+        ["languages", "Python, JavaScript / TypeScript, SQL, Dart"],
+        ["ai", "LLM chatbots, retrieval-augmented generation, the Claude API, local models with Ollama, local diffusion models"],
+        ["web", "Node.js, React, Next.js, Tailwind, three.js, FastAPI, Prisma, SQLite, Postgres with pgvector, Docker"],
+        ["data", "Hadoop, Spark, Hive, Kafka, ETL"],
+        ["mobile", "Flutter"],
+        ["chat", "LivePerson"],
+      ]);
+    },
+    fun() {
+      table([
+        ["games", "I made one: Last Ember, couch co-op zombie defense where phones are the controllers"],
+        ["tabletop", "Root, Space Base, Dominion, Spirit Island, The Quest for El Dorado, Castles of Burgundy"],
+        ["film", "RRR is my only 10. Then Shutter Island, Dune, Parasite, Fantastic Mr. Fox"],
+        ["anime", "Hunter x Hunter (10), Fullmetal Alchemist: Brotherhood, Death Note"],
+        ["books", "The Three-Body Problem (10), Never Split the Difference"],
+        ["music", "Demon Hunter; favourite song is The Saltwater Room by Owl City"],
+      ]);
+      print("sys", "open last-ember to play, or ask me about any of these.");
+      recent = ["last-ember", ...recent.filter((s) => s !== "last-ember")].slice(0, 3);
+    },
+    contact() {
+      table([
+        ["email", ["zachbeall2017@gmail.com", "mailto:zachbeall2017@gmail.com"]],
+        ["phone", "972-677-8069 (text first; I don't answer unknown numbers)"],
+        ["github", ["github.com/png-savvy", "https://github.com/png-savvy"]],
+        ["linkedin", ["linkedin.com/in/zachary-beall-11930b124", "https://linkedin.com/in/zachary-beall-11930b124/"]],
+        ["resume", ["resume.pdf", "../resume.pdf"]],
+      ]);
+    },
+    help() {
+      table([["me, projects, skills, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
+    },
+    clear() { lines.replaceChildren(); close(); asked.clear(); recent = []; banner(); },
+    close() { if (opened) { print("sys", "Closed."); close(); } else print("sys", "Nothing is open."); },
+    more() { more.hidden = !more.hidden; suggest(); down(); },
+  };
+  Object.assign(commands, { whoami: commands.me, about: commands.me, ls: commands.projects, exit: commands.close, "?": commands.help, "...": commands.more, email: commands.contact });
+
+  // ---- The bar: the same six, always ----
+  for (const name of ["me", "projects", "skills", "fun", "contact", "..."]) {
+    const b = el("button", name === "..." ? "dots" : null, name === "..." ? "more" : name);
+    if (name === "...") b.setAttribute("aria-label", "More suggestions");
+    b.addEventListener("click", () => (name === "..." ? commands.more() : run(name)));
+    document.getElementById("keys").append(b);
+  }
+
+  // ---- "more": questions and commands picked from what just happened ----
+  const follow = {
+    "last-ember": "how do phones become controllers?", mani: "how does mani import bank transactions?", reel: "how does reel judge a tv show?",
+    "path-finder": "tell me about path finder", sudoku: "how does the sudoku solver work?", "tok-pisin": "why a tok pisin dictionary?",
+    ssbu: "how does the smash tracker work?", "freebie-finder": "how does freebie finder collect deals?",
+  };
+  const general = ["what do you do for work?", "what can I try right here?", "what have you built with AI?", "what runs on your home lab?", "how did you build this site?", "where did you grow up?"];
+  function suggest() {
+    const list = [];
+    const add = (text, isCommand) => { if (text && list.length < 5 && !asked.has(text) && !list.some((s) => s[0] === text)) list.push([text, isCommand]); };
+    if (opened) add("close", true);
+    for (const slug of recent) if (slug !== opened) add("open " + slug, true);
+    for (const slug of opened ? [opened, ...recent] : recent) add(follow[slug]);
+    if (!recent.length && !opened) add("open mani", true);
+    for (const text of general) add(text);
+    more.replaceChildren(...list.map(([text, isCommand]) => {
+      const b = el("button", isCommand ? "run" : null, text);
+      b.addEventListener("click", () => run(text));
+      return b;
+    }));
+  }
+
+  // ---- Running a line ----
+  async function run(text) {
+    text = text.trim();
+    if (!text || Site.isBusy()) return;
+    past.push(text); at = past.length;
+    asked.add(text);
+    echo(text);
+    const word = text.toLowerCase();
+    const opening = /^(open|run|play|watch|try|start|cd)\s+(.+)$/i.exec(text);
+    if (commands[word]) { commands[word](); suggest(); down(); return; }
+    if (opening) {
+      const p = find(opening[2]);
+      if (p) { recent = [p.slug, ...recent.filter((s) => s !== p.slug)].slice(0, 3); open(p); }
+      else print("res err", "I don't have a project called \"" + opening[2] + "\". Try: projects");
+      suggest(); return;
+    }
+    // Anything else is a question for the assistant. The prompt goes away until the answer has finished typing.
+    const res = el("div", "line res"), caret = el("span", "caret");
+    res.append(caret);
+    lines.append(res);
+    down();
+    let auto = false;
+    const paint = ({ text, slugs, done }) => {
+      Site.render(res, text, (p) => run("open " + p.slug));
+      if (!done && res.lastElementChild) res.lastElementChild.append(" ", caret);
+      // On a wide screen, the first thing an answer is about opens beside the terminal while it is still typing.
+      if (!auto && slugs.length && innerWidth > 900) { auto = true; open(bySlug.get(slugs[0]), true); }
+      if (done) recent = slugs.slice(0, 3);
+      down();
+    };
+    const reply = await Site.ask(text, paint);
+    if (reply.error) { res.classList.add("err"); res.textContent = reply.error; } else paint({ ...reply, done: true });
+    suggest(); down();
+    input.focus();
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value; input.value = ""; run(text); });
+  input.addEventListener("keydown", (e) => {
+    // Up and down walk back through what you typed, like a shell.
+    if (e.key === "ArrowUp" && at > 0) { e.preventDefault(); input.value = past[--at]; }
+    else if (e.key === "ArrowDown" && at < past.length) { e.preventDefault(); input.value = past[++at] || ""; }
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== input && !/^(INPUT|TEXTAREA|BUTTON|A)$/.test(document.activeElement.tagName)) input.focus();
+  });
+  // Clicking anywhere in the window puts you back on the prompt, unless you are selecting text.
+  out.addEventListener("click", (e) => { if (!e.target.closest("a, button") && !String(getSelection())) input.focus(); });
+  document.getElementById("clear").addEventListener("click", () => { commands.clear(); suggest(); input.focus(); });
+
+  // ---- Looks: the same page in seven styles, switched from the corner ----
+  const looks = ["Quiet", "Slash", "Paper", "Console", "Editor", "Bubbles", "Forest"];
+  const pick = document.getElementById("looks");
+  function setLook(n) {
+    document.body.dataset.v = n;
+    [...pick.children].forEach((b, i) => b.classList.toggle("on", i + 1 === n));
+    try { history.replaceState(null, "", "#" + n); } catch {}
+  }
+  looks.forEach((name, i) => {
+    const b = el("button", null, i + 1 + " " + name);
+    b.addEventListener("click", () => { setLook(i + 1); input.focus(); });
+    pick.append(b);
+  });
+  setLook(Math.min(looks.length, Math.max(1, parseInt(location.hash.slice(1), 10) || 1)));
+
+  // ---- Greens for the Quiet look: pick one, the name and hex show beside the dots ----
+  const greens = [["xterm", "#00d75f"], ["phosphor", "#33ff66"], ["classic p1", "#33ff33"], ["matrix", "#00ff41"], ["emerald", "#22c55e"], ["deep", "#16a34a"],
+    ["spring", "#00e676"], ["dracula", "#50fa7b"], ["ibm", "#33cc66"], ["jade", "#00b86b"], ["seafoam", "#3ddc97"], ["teal", "#1fd1a0"], ["forest", "#2f9e5b"], ["sage", "#8fbf9a"],
+    ["mint (before)", "#6ee7a0"]];
+  const gbox = document.getElementById("greens"), gname = document.getElementById("gname");
+  function setGreen(i) {
+    document.documentElement.style.setProperty("--quiet-acc", greens[i][1]);
+    gname.textContent = greens[i][0] + " " + greens[i][1];
+    [...gbox.querySelectorAll("button")].forEach((b, n) => b.classList.toggle("on", n === i));
+    try { localStorage.setItem("quiet-green", i); } catch {}
+  }
+  greens.forEach(([name, hex], i) => {
+    const b = el("button");
+    b.style.background = hex; b.title = name + " " + hex; b.setAttribute("aria-label", name);
+    b.addEventListener("click", () => { setGreen(i); input.focus(); });
+    gbox.append(b);
+  });
+  let saved = 0;
+  try { saved = Math.min(greens.length - 1, Math.max(0, parseInt(localStorage.getItem("quiet-green"), 10) || 0)); } catch {}
+  setGreen(saved);
+
+  suggest();
+  if (matchMedia("(pointer: fine)").matches) input.focus();
+})();
+</script>
+</body>
+</html>

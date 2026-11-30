@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zachary Beall — Messenger concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chat-api" content="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap">
+<style>
+/* Chat concept B: you are texting me. Projects arrive in the thread as attachments, and when I "share my screen"
+   the app opens beside the phone. Midnight indigo, coral and lilac. */
+:root {
+  --night: #131129; --night-2: #1d1a3d; --bubble: #2a2752; --ink: #f3f1ff; --dim: #a7a2cf; --coral: #ff6f59; --lilac: #b9a8ff; --mint: #6fe3c1; --line: rgba(185, 168, 255, 0.2);
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; color-scheme: dark; }
+body { font-family: var(--sans); font-size: 15.5px; line-height: 1.45; color: var(--ink); background: radial-gradient(1200px 700px at 15% 0%, #3a2466 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #5a2440 0%, transparent 55%), var(--night); display: flex; gap: 26px; justify-content: center; align-items: stretch; padding: 26px; }
+button { font: inherit; }
+a { color: var(--lilac); }
+
+/* The phone */
+.phone { flex: none; width: min(410px, 100%); display: flex; flex-direction: column; min-height: 0; background: var(--night); border: 1px solid var(--line); border-radius: 34px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 6px #0c0b1c; overflow: hidden; transition: transform 0.4s; }
+.head { display: flex; align-items: center; gap: 12px; padding: 22px 20px 14px; border-bottom: 1px solid var(--line); }
+.avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--coral), var(--lilac)); color: #1a1030; flex: none; }
+.head b { display: block; font-weight: 800; font-size: 17px; }
+.head small { color: var(--mint); font-size: 12.5px; }
+.head small::before { content: "● "; }
+.head a { margin-left: auto; font-size: 13px; }
+.thread { flex: 1; min-height: 0; overflow: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.b { max-width: 84%; padding: 9px 14px; border-radius: 20px; overflow-wrap: anywhere; animation: rise 0.25s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.b.me { align-self: flex-end; background: var(--coral); color: #26100b; font-weight: 500; border-bottom-right-radius: 6px; }
+.b.bot { align-self: flex-start; background: var(--bubble); border-bottom-left-radius: 6px; }
+.b.bot p { margin: 0 0 8px; } .b.bot ul { margin: 0 0 8px; padding-left: 18px; } .b.bot > :last-child { margin-bottom: 0; }
+.b.bot a.app { color: var(--mint); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sys { align-self: center; font-size: 12.5px; color: var(--dim); padding: 4px 0; text-align: center; }
+.typing { align-self: flex-start; background: var(--bubble); border-radius: 20px; padding: 12px 16px; display: flex; gap: 5px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); animation: bob 1s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bob { 30% { transform: translateY(-5px); opacity: 1; } }
+/* An attachment: a project sent into the thread */
+.att { all: unset; cursor: pointer; align-self: flex-start; width: 78%; background: var(--night-2); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; animation: rise 0.25s; }
+.att:hover, .att:focus-visible { border-color: var(--mint); }
+.att img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+.att div { padding: 9px 13px 11px; }
+.att b { display: block; } .att span { color: var(--dim); font-size: 13px; }
+.att em { float: right; font-style: normal; font-weight: 600; font-size: 13px; color: #10241d; background: var(--mint); border-radius: 999px; padding: 2px 10px; }
+.quick { display: flex; gap: 6px; padding: 4px 14px 10px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.quick button { cursor: pointer; flex: none; border: 1px solid var(--line); background: transparent; color: var(--lilac); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; }
+.quick button:hover { border-color: var(--lilac); }
+.send { display: flex; gap: 8px; padding: 10px 14px 18px; border-top: 1px solid var(--line); }
+.send input { flex: 1; min-width: 0; font: inherit; background: var(--night-2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; outline: 0; }
+.send input:focus { border-color: var(--lilac); }
+.send button { cursor: pointer; flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--coral); color: #26100b; font-size: 18px; font-weight: 800; }
+
+/* The shared screen */
+.share { flex: 1; min-width: 0; max-width: 1100px; display: none; flex-direction: column; background: var(--night); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); animation: slide 0.4s; }
+body.sharing .share { display: flex; }
+@keyframes slide { from { opacity: 0; transform: translateX(40px); } }
+.bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.bar .live { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #26100b; background: var(--coral); border-radius: 6px; padding: 2px 8px; }
+.bar b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar small { color: var(--dim); font-weight: 400; }
+.bar button { cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 14px; }
+.bar button:hover { border-color: var(--coral); }
+.view { flex: 1; min-height: 0; display: grid; background: #0b0a17; }
+.view iframe, .view video { width: 100%; height: 100%; border: 0; }
+.empty { flex: 1; max-width: 520px; align-self: center; color: var(--dim); font-size: 17px; }
+.empty h1 { margin: 0 0 10px; color: var(--ink); font-weight: 800; font-size: clamp(34px, 4vw, 56px); line-height: 1.02; letter-spacing: -0.02em; }
+.empty h1 span { background: linear-gradient(90deg, var(--coral), var(--lilac)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.empty nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; font-size: 15px; }
+body.sharing .empty { display: none; }
+
+.poster { position: relative; display: grid; align-items: end; background: #0b0a17 center / cover no-repeat; }
+.poster::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 15%, rgba(11, 10, 23, 0.94)); }
+.poster-in { position: relative; padding: 34px; max-width: 620px; }
+.poster-in small { color: var(--mint); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.poster-in h2 { margin: 4px 0 6px; font-weight: 800; font-size: clamp(32px, 4.6vw, 58px); letter-spacing: -0.02em; line-height: 1; }
+.poster-in p { margin: 0 0 16px; font-size: 17px; color: var(--ink); }
+.poster-go { display: inline-block; background: var(--coral); color: #26100b; font-weight: 800; text-decoration: none; padding: 10px 22px; border-radius: 999px; margin-right: 12px; }
+.poster-in em { color: var(--dim); font-size: 14px; }
+
+@media (max-width: 900px) {
+  body { padding: 0; }
+  .phone { width: 100%; border-radius: 0; border: 0; box-shadow: none; }
+  .empty { display: none; }
+  .share { position: fixed; inset: 0; z-index: 5; border-radius: 0; border: 0; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .b, .att, .share { animation: none; } .typing i { animation: none; } }
+</style>
+</head>
+<body>
+<section class="phone">
+  <header class="head">
+    <div class="avatar">ZB</div>
+    <div><b>Zachary Beall</b><small>AI stand-in, answering from my notes</small></div>
+    <a href="index.html">Concepts</a>
+  </header>
+  <div class="thread" id="thread"></div>
+  <div class="quick" id="quick"></div>
+  <form class="send" id="send"><input id="q" maxlength="600" placeholder="Message Zach" aria-label="Your message"><button aria-label="Send">↑</button></form>
+</section>
+
+<section class="empty">
+  <h1>Text me.<br><span>I'll show you.</span></h1>
+  <p>I'm a software engineer in Fort Worth who builds chatbots and LLM features. Ask about anything I've made and I'll share my screen: the real app opens right here.</p>
+  <nav><a href="../resume.pdf" target="_blank" rel="noopener">Resume</a><a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a></nav>
+</section>
+
+<section class="share" aria-label="Shared screen">
+  <div class="bar"><span class="live">SHARING</span><b id="stitle"></b><button id="stop">Stop sharing</button></div>
+  <div class="view" id="view"></div>
+</section>
+
+<script src="../js/projects.js"></script>
+<script src="../js/site.js" data-base="../"></script>
+<script>
+(function () {
+  const { el, url, bySlug } = Site;
+  const thread = document.getElementById("thread"), view = document.getElementById("view");
+  const down = () => { thread.scrollTop = thread.scrollHeight; };
+  let shared = null;
+
+  function share(p) {
+    if (shared === p.slug) return;
+    shared = p.slug;
+    document.getElementById("stitle").replaceChildren(p.name + " ", el("small", null, "· " + ((p.demo && p.demo.note) || p.blurb)));
+    view.replaceChildren(Site.view(p));
+    document.body.classList.add("sharing");
+  }
+  document.getElementById("stop").addEventListener("click", () => { shared = null; view.replaceChildren(); document.body.classList.remove("sharing"); thread.append(el("div", "sys", "Screen sharing ended")); down(); });
+
+  /** A project sent into the thread, the way a link or a photo would be. */
+  function attach(p) {
+    const b = el("button", "att"), img = el("img"), box = el("div");
+    img.src = url(p.img); img.alt = "";
+    box.append(el("em", null, Site.verb(p)), el("b", null, p.name), el("span", null, p.stack));
+    b.append(img, box);
+    b.addEventListener("click", () => share(p));
+    thread.append(b);
+  }
+
+  const bubble = (text) => { const b = el("div", "b bot"); Site.render(b, text, share); thread.append(b); return b; };
+  async function send(text) {
+    if (!text.trim() || Site.isBusy()) return;
+    thread.append(el("div", "b me", text));
+    const typing = el("div", "typing"); typing.append(el("i"), el("i"), el("i"));
+    thread.append(typing); down();
+    let reply = null;
+    const sent = new Set();
+    const paint = ({ text, slugs, done }) => {
+      if (!reply) { reply = el("div", "b bot"); typing.replaceWith(reply); }
+      Site.render(reply, text, share);
+      // When the answer is finished, the projects it was about follow as attachments, and the first is shared.
+      if (done) slugs.slice(0, 3).forEach((slug, i) => {
+        if (sent.has(slug)) return;
+        sent.add(slug);
+        const p = bySlug.get(slug);
+        if (i === 0 && innerWidth > 900) { thread.append(el("div", "sys", "Zach is sharing " + p.name)); share(p); }
+        attach(p);
+      });
+      down();
+    };
+    const out = await Site.ask(text, paint);
+    if (out.error) { typing.remove(); if (reply) reply.remove(); bubble(out.error); } else paint({ ...out, done: true });
+    down();
+  }
+
+  document.getElementById("send").addEventListener("submit", (e) => { e.preventDefault(); const q = document.getElementById("q"), text = q.value; q.value = ""; send(text); });
+  for (const text of ["What can I try?", "Show me the game", "How do you budget?", "What do you do for work?", "Favourite movie?"]) {
+    const b = el("button", null, text);
+    b.addEventListener("click", () => send(text));
+    document.getElementById("quick").append(b);
+  }
+
+  thread.append(el("div", "sys", "Today"));
+  bubble("Hey, I'm Zachary 👋");
+  bubble("Ask me anything about my work. If it's something I built, I'll send it over so you can try it.");
+})();
+</script>
+</body>
+</html>

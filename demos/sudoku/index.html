@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku Solver demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&display=swap">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  main { max-width: 560px; }
+  .board { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; aspect-ratio: 1; border: 2px solid var(--ink-dim); border-radius: 8px; overflow: hidden; background: #10160f; }
+  .board input {
+    width: 100%; height: 100%; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0;
+    background: transparent; color: var(--accent); text-align: center; font: 400 clamp(18px, 5.2vw, 28px) var(--serif); caret-color: var(--accent);
+  }
+  .board input:nth-child(3n) { border-right: 2px solid var(--ink-dim); }
+  .board input:nth-child(9n) { border-right: 0; }
+  .board input.row3 { border-bottom: 2px solid var(--ink-dim); }
+  .board input.given { color: var(--ink); font-weight: 700; }
+  .board input.trying { background: rgba(197, 221, 154, 0.22); }
+  .board input.undone { background: rgba(243, 194, 180, 0.2); }
+  .board input.clash { color: var(--warn); background: rgba(243, 194, 180, 0.14); }
+  .board input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sudoku Solver</h1>
+  <p class="sub">A backtracking solver: it tries a number, carries on, and backs up when it hits a dead end. Type your own numbers, or let it work.</p>
+  <div class="bar">
+    <button class="primary" id="solve">Solve it</button>
+    <button id="new">New puzzle</button>
+    <button id="reset">Start over</button>
+    <button id="blank">Empty board</button>
+    <label>Speed <input type="range" id="speed" min="1" max="200" value="12"></label>
+  </div>
+  <div class="board" id="board"></div>
+  <p class="status" id="status">Bold numbers are the puzzle. Fill in the rest yourself, or press "Solve it".</p>
+</main>
+<script>
+(function () {
+  const board = document.getElementById('board');
+  const status = document.getElementById('status');
+  const inputs = [];
+  let grid = new Array(81).fill(0), given = new Array(81).fill(false), timer = null;
+
+  for (let i = 0; i < 81; i++) {
+    const input = document.createElement('input');
+    input.inputMode = 'numeric';
+    input.maxLength = 1;
+    input.setAttribute('aria-label', `Row ${Math.floor(i / 9) + 1}, column ${(i % 9) + 1}`);
+    if (Math.floor(i / 9) % 3 === 2 && i < 72) input.className = 'row3';
+    input.addEventListener('input', () => {
+      const digit = input.value.replace(/[^1-9]/g, '').slice(-1);
+      grid[i] = digit ? +digit : 0;
+      show();
+      check();
+    });
+    input.addEventListener('keydown', (e) => {
+      const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key];
+      if (move && inputs[i + move]) { e.preventDefault(); inputs[i + move].focus(); }
+    });
+    board.append(input);
+    inputs.push(input);
+  }
+
+  /** Can `n` go in square `i` without repeating in its row, column or box? */
+  function fits(g, i, n) {
+    const r = Math.floor(i / 9), c = i % 9, br = r - (r % 3), bc = c - (c % 3);
+    for (let k = 0; k < 9; k++) {
+      if ((g[r * 9 + k] === n && r * 9 + k !== i) || (g[k * 9 + c] === n && k * 9 + c !== i)) return false;
+      const b = (br + Math.floor(k / 3)) * 9 + bc + (k % 3);
+      if (g[b] === n && b !== i) return false;
+    }
+    return true;
+  }
+  const shuffled = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+
+  /** Counts solutions, stopping at `limit`. Fills `g` with the first one found when `keep` is set. */
+  function count(g, limit, keep, order = [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    const i = g.indexOf(0);
+    if (i < 0) return 1;
+    let found = 0;
+    for (const n of order) {
+      if (!fits(g, i, n)) continue;
+      g[i] = n;
+      found += count(g, limit - found, keep, order);
+      if (found >= limit) { if (!keep) g[i] = 0; return found; }
+      g[i] = 0;
+    }
+    return found;
+  }
+
+  function newPuzzle() {
+    stop();
+    const full = new Array(81).fill(0);
+    count(full, 1, true, shuffled());
+    const puzzle = full.slice();
+    // Take numbers away one at a time, keeping only removals that leave a single solution.
+    const order = [...Array(81).keys()].sort(() => Math.random() - 0.5);
+    let removed = 0;
+    for (const i of order) {
+      if (removed >= 48) break;
+      const was = puzzle[i];
+      puzzle[i] = 0;
+      if (count(puzzle.slice(), 2, false) === 1) removed++;
+      else puzzle[i] = was;
+    }
+    grid = puzzle;
+    given = puzzle.map((n) => n !== 0);
+    show();
+    status.textContent = `New puzzle with ${81 - removed} numbers given. It has exactly one solution.`;
+  }
+
+  function show(active, kind) {
+    inputs.forEach((input, i) => {
+      input.value = grid[i] || '';
+      input.readOnly = given[i] || timer !== null;
+      input.classList.toggle('given', given[i]);
+      input.classList.toggle('trying', i === active && kind === 'try');
+      input.classList.toggle('undone', i === active && kind === 'undo');
+      input.classList.toggle('clash', !given[i] && grid[i] !== 0 && !fits(grid, i, grid[i]));
+    });
+  }
+
+  function check() {
+    const clashes = grid.some((n, i) => n && !fits(grid, i, n));
+    if (clashes) status.innerHTML = '<b>That number repeats</b> in its row, column or box.';
+    else if (!grid.includes(0)) status.innerHTML = '<b>Solved.</b> Nicely done.';
+    else status.textContent = `${grid.filter((n) => !n).length} squares to go.`;
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    document.getElementById('solve').textContent = 'Solve it';
+  }
+
+  /** The solver, one move at a time so it can be watched: yields each number it places and each one it takes back. */
+  function* solver(g) {
+    const i = g.indexOf(0);
+    if (i < 0) return true;
+    for (let n = 1; n <= 9; n++) {
+      if (!fits(g, i, n)) continue;
+      g[i] = n;
+      yield [i, 'try'];
+      if (yield* solver(g)) return true;
+      g[i] = 0;
+      yield [i, 'undo'];
+    }
+    return false;
+  }
+
+  function solve() {
+    if (timer !== null) { stop(); show(); status.textContent = 'Paused. Press "Solve it" to carry on from here.'; return; }
+    if (grid.some((n, i) => n && !fits(grid, i, n))) { status.innerHTML = '<b>Fix the repeated numbers first</b> (shown in red).'; return; }
+    const run = solver(grid);
+    let placed = 0, undone = 0;
+    document.getElementById('solve').textContent = 'Pause';
+    timer = setInterval(() => {
+      let last;
+      for (let k = +document.getElementById('speed').value; k > 0; k--) {
+        const move = run.next();
+        if (move.done) {
+          stop();
+          show();
+          status.innerHTML = move.value
+            ? `<b>Solved</b> after placing ${placed.toLocaleString()} numbers and taking ${undone.toLocaleString()} back.`
+            : '<b>No solution.</b> The numbers on the board contradict each other.';
+          return;
+        }
+        last = move.value;
+        if (last[1] === 'try') placed++; else undone++;
+      }
+      show(last[0], last[1]);
+      status.textContent = `Placed ${placed.toLocaleString()}, taken back ${undone.toLocaleString()}…`;
+    }, 30);
+    show();
+  }
+
+  document.getElementById('solve').addEventListener('click', solve);
+  document.getElementById('new').addEventListener('click', newPuzzle);
+  document.getElementById('reset').addEventListener('click', () => { stop(); grid = grid.map((n, i) => (given[i] ? n : 0)); show(); status.textContent = 'Back to the start of this puzzle.'; });
+  document.getElementById('blank').addEventListener('click', () => { stop(); grid.fill(0); given.fill(false); show(); status.textContent = 'Empty board. Type in any puzzle and press "Solve it".'; });
+  newPuzzle();
+  status.textContent = 'Bold numbers are the puzzle. Fill in the rest yourself, or press "Solve it".';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zachary Beall — Narrator concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chat-api" content="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* Chat concept C: the work fills the screen and the chat is a voice over it. You ask from a bar at the bottom;
+   the answer appears as captions while the app it is about takes over behind them. Black with a sunset gradient. */
+:root {
+  --black: #08070a; --glass: rgba(14, 12, 18, 0.78); --ink: #fff7ee; --dim: #b9aca6; --line: rgba(255, 255, 255, 0.16);
+  --sun: linear-gradient(95deg, #ff3d6e, #ff8a3d 55%, #ffd23d); --hot: #ff5a5a; --gold: #ffd23d;
+  --display: "Unbounded", "Arial Black", sans-serif; --sans: "Manrope", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; color-scheme: dark; }
+body { background: var(--black); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+button { font: inherit; }
+a { color: var(--gold); }
+
+.back { position: fixed; inset: 0 0 0 0; display: grid; transition: inset 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.back iframe, .back video { width: 100%; height: 100%; border: 0; background: #000; }
+body.docked .back { inset: 64px 16px 168px 16px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 30px 90px rgba(255, 90, 60, 0.18); }
+/* Opening screen: nothing on stage yet */
+.title { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px 24px 180px; background: radial-gradient(900px 520px at 50% 38%, rgba(255, 90, 60, 0.28), transparent 70%); }
+.title h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(40px, 9vw, 132px); line-height: 0.95; letter-spacing: -0.03em; background: var(--sun); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.title p { margin: 18px auto 0; max-width: 34em; font-size: clamp(16px, 1.6vw, 20px); color: var(--dim); }
+body.docked .title { display: none; }
+
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 4; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+.top b { font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: 0.02em; }
+.reel { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 0 8px; }
+.reel button { cursor: pointer; flex: none; border: 1px solid var(--line); background: var(--glass); color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: 14px; }
+.reel button:hover { border-color: var(--gold); }
+.reel button.on { background: var(--sun); color: #1a0d05; border-color: transparent; font-weight: 700; }
+.top a { font-size: 14px; white-space: nowrap; }
+
+/* Captions and the ask bar */
+.voice { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 5; width: min(860px, calc(100% - 28px)); }
+.caption { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 18px; padding: 12px 18px; margin-bottom: 10px; max-height: 96px; overflow: auto; transition: max-height 0.3s; }
+.caption[hidden] { display: none; }
+.caption.tall { max-height: 46vh; }
+.caption .q { font-size: 13px; color: var(--gold); margin-bottom: 2px; display: flex; justify-content: space-between; gap: 12px; }
+.caption .q button { all: unset; cursor: pointer; color: var(--dim); font-size: 13px; white-space: nowrap; }
+.caption .q button:hover { color: var(--ink); }
+.caption p { margin: 0 0 8px; font-size: 17.5px; } .caption ul { margin: 0 0 8px; padding-left: 20px; font-size: 17.5px; } .caption > div > :last-child { margin-bottom: 0; }
+.caption a.app { color: var(--ink); font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--hot); cursor: pointer; }
+.caption a.app:hover { color: var(--gold); }
+.bar { display: flex; gap: 8px; padding: 6px; border-radius: 999px; background: var(--sun); }
+.bar div { flex: 1; min-width: 0; display: flex; background: #0e0c12; border-radius: 999px; padding: 0 6px 0 22px; }
+.bar input { flex: 1; min-width: 0; font: inherit; font-size: 18px; background: transparent; border: 0; outline: 0; color: var(--ink); padding: 13px 0; }
+.bar input::placeholder { color: var(--dim); }
+.bar button { cursor: pointer; border: 0; background: transparent; color: var(--gold); font-family: var(--display); font-weight: 800; font-size: 13px; padding: 0 16px; }
+.hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
+.hints button { cursor: pointer; border: 1px solid var(--line); background: var(--glass); color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: 14.5px; }
+.hints button:hover { border-color: var(--gold); }
+body.docked .hints { display: none; }
+.fine { text-align: center; margin: 8px 0 0; font-size: 12px; color: var(--dim); }
+
+.poster { position: relative; display: grid; align-items: end; background: #000 center / cover no-repeat; }
+.poster::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 10%, rgba(8, 7, 10, 0.95)); }
+.poster-in { position: relative; padding: 40px; max-width: 700px; }
+.poster-in small { font-family: var(--display); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.poster-in h2 { margin: 6px 0 8px; font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 84px); line-height: 0.95; letter-spacing: -0.03em; }
+.poster-in p { margin: 0 0 18px; font-size: 19px; }
+.poster-go { display: inline-block; background: var(--sun); color: #1a0d05; font-weight: 700; text-decoration: none; padding: 11px 24px; border-radius: 999px; margin-right: 12px; }
+.poster-in em { color: var(--dim); font-size: 14px; }
+
+@media (max-width: 700px) {
+  body.docked .back { inset: 56px 0 150px 0; border-radius: 0; }
+  .top { height: 56px; padding: 0 12px; } .top a { display: none; }
+  .caption p, .caption ul { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .back, .caption { transition: none; } }
+</style>
+</head>
+<body>
+<div class="title">
+  <h1>Zachary<br>Beall</h1>
+  <p>Software engineer. Chatbots and LLMs by day, games and self-hosted apps on the side. Ask me something and I'll put the answer on screen.</p>
+</div>
+<div class="back" id="back"></div>
+<header class="top">
+  <b>ZB</b>
+  <div class="reel" id="reel"></div>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+  <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
+  <a href="index.html">Concepts</a>
+</header>
+<div class="voice">
+  <div class="hints" id="hints"></div>
+  <div class="caption" id="caption" hidden></div>
+  <form class="bar" id="ask"><div><input id="q" maxlength="600" placeholder="Ask me anything" aria-label="Your question"><button>ASK</button></div></form>
+  <p class="fine">An AI answering from my notes. It can be wrong; for anything that matters, email me.</p>
+</div>
+
+<script src="../js/projects.js"></script>
+<script src="../js/site.js" data-base="../"></script>
+<script>
+(function () {
+  const { el, bySlug, projects } = Site;
+  const back = document.getElementById("back"), caption = document.getElementById("caption"), reel = document.getElementById("reel");
+  const chip = new Map();
+  let on = null;
+
+  /** Brings a project up behind the captions. */
+  function play(p) {
+    if (on === p.slug) return;
+    on = p.slug;
+    back.replaceChildren(Site.view(p));
+    document.body.classList.add("docked");
+    for (const [slug, b] of chip) b.classList.toggle("on", slug === p.slug);
+    chip.get(p.slug).scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  for (const p of projects) {
+    const b = el("button", null, p.name.replace("English Audio ", ""));
+    b.addEventListener("click", () => play(p));
+    reel.append(b); chip.set(p.slug, b);
+  }
+
+  async function send(text) {
+    if (!text.trim() || Site.isBusy()) return;
+    caption.hidden = false;
+    caption.classList.add("tall");
+    const head = el("div", "q"), body = el("div", null, "…"), size = el("button", null, "Shrink");
+    head.append(el("span", null, text), size);
+    size.addEventListener("click", () => { size.textContent = caption.classList.toggle("tall") ? "Shrink" : "Read it all"; });
+    caption.replaceChildren(head, body);
+    let cut = false;
+    const paint = ({ text, slugs, done }) => {
+      Site.render(body, text, play);
+      // The moment the answer names something I built, cut to it.
+      if (!cut && slugs.length) { cut = true; play(bySlug.get(slugs[0])); }
+      if (done && cut) { caption.classList.remove("tall"); size.textContent = "Read it all"; caption.scrollTop = 0; }
+    };
+    const out = await Site.ask(text, paint);
+    if (out.error) Site.render(body, out.error); else paint({ ...out, done: true });
+  }
+  document.getElementById("ask").addEventListener("submit", (e) => { e.preventDefault(); const q = document.getElementById("q"), text = q.value; q.value = ""; send(text); });
+  for (const text of ["What can I try right here?", "Show me the game phones can join", "How do you budget?", "What do you do for work?"]) {
+    const b = el("button", null, text);
+    b.addEventListener("click", () => send(text));
+    document.getElementById("hints").append(b);
+  }
+})();
+</script>
+</body>
+</html>

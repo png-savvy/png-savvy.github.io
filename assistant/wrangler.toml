@@ -1,0 +1,15 @@
+name = "talk-to-zach"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# knowledge.md is bundled into the worker as a string.
+rules = [{ type = "Text", globs = ["**/*.md"], fallthrough = true }]
+
+[vars]
+# Pages that may call the chat. Add your custom domain here if you use one.
+ALLOWED_ORIGINS = "https://zacharybeall.com,https://www.zacharybeall.com,https://png-savvy.github.io"
+# CHAT_MODEL = "claude-haiku-5-5"   # default, the cheapest. "claude-sonnet-5-5" or "claude-opus-5-5" cost 20 to 40 times more.
+# CHAT_EFFORT = "low"
+
+# The API key is a secret, never a var:  npx wrangler secret put ANTHROPIC_API_KEY

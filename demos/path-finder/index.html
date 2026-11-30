@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path Finder demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&display=swap">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  canvas { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #10160f; touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Path Finder</h1>
+  <p class="sub">A* search for the shortest route between two points. Draw walls, drag the start and the goal, then watch it search.</p>
+  <div class="bar">
+    <button class="primary" id="run">Find the path</button>
+    <button id="maze">Random walls</button>
+    <button id="clear">Clear walls</button>
+    <label><input type="checkbox" id="diag"> Allow diagonal moves</label>
+    <label>Speed <input type="range" id="speed" min="1" max="40" value="10"></label>
+  </div>
+  <canvas id="grid" aria-label="Grid. Drag to draw walls; drag the start or goal to move it."></canvas>
+  <p class="status" id="status">Drag on the grid to draw walls. Drag over a wall to erase it.</p>
+  <div class="key">
+    <span><i style="background:#c5dd9a"></i>Start</span><span><i style="background:#f0a868"></i>Goal</span>
+    <span><i style="background:#5b6b58"></i>Wall</span><span><i style="background:#2f5d50"></i>Looked at</span>
+    <span><i style="background:#4f8f78"></i>Waiting to be looked at</span><span><i style="background:#f6e58d"></i>Shortest path</span>
+  </div>
+</main>
+<script>
+(function () {
+  const canvas = document.getElementById('grid');
+  const ctx = canvas.getContext('2d');
+  const status = document.getElementById('status');
+  const COLS = innerWidth < 600 ? 22 : 40, ROWS = innerWidth < 600 ? 26 : 22;
+  const EMPTY = 0, WALL = 1;
+  let cells = new Uint8Array(COLS * ROWS);
+  let start = { x: 3, y: ROWS >> 1 }, goal = { x: COLS - 4, y: ROWS >> 1 };
+  let open = new Set(), closed = new Set(), path = [], timer = null, size = 20;
+  const at = (x, y) => y * COLS + x;
+
+  function resize() {
+    const width = canvas.clientWidth;
+    size = width / COLS;
+    const ratio = devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(size * ROWS * ratio);
+    canvas.style.height = size * ROWS + 'px';
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const box = (x, y, colour, inset = 1) => {
+      ctx.fillStyle = colour;
+      ctx.fillRect(x * size + inset, y * size + inset, size - inset * 2, size - inset * 2);
+    };
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const i = at(x, y);
+      box(x, y, cells[i] === WALL ? '#5b6b58' : closed.has(i) ? '#2f5d50' : open.has(i) ? '#4f8f78' : '#1a2319');
+    }
+    for (const i of path) box(i % COLS, Math.floor(i / COLS), '#f6e58d', size * 0.22);
+    box(start.x, start.y, '#c5dd9a');
+    box(goal.x, goal.y, '#f0a868');
+  }
+
+  function stop() { clearInterval(timer); timer = null; }
+  function reset() { stop(); open = new Set(); closed = new Set(); path = []; draw(); }
+
+  // A* search: always look next at the square with the lowest (steps so far + estimated steps left).
+  function search() {
+    reset();
+    const diagonal = document.getElementById('diag').checked;
+    const steps = diagonal
+      ? [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]]
+      : [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1]];
+    const estimate = (x, y) => {
+      const dx = Math.abs(x - goal.x), dy = Math.abs(y - goal.y);
+      return diagonal ? Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy) : dx + dy;
+    };
+    const s = at(start.x, start.y), g = at(goal.x, goal.y);
+    const cost = new Map([[s, 0]]), from = new Map();
+    open.add(s);
+    let looked = 0;
+    const step = () => {
+      if (!open.size) { stop(); draw(); status.innerHTML = `<b>No way through.</b> Looked at ${looked} squares. Erase a wall and try again.`; return true; }
+      let best = -1, bestScore = Infinity;
+      for (const i of open) {
+        const score = cost.get(i) + estimate(i % COLS, Math.floor(i / COLS));
+        if (score < bestScore || (score === bestScore && cost.get(i) > cost.get(best))) { best = i; bestScore = score; }
+      }
+      if (best === g) {
+        for (let i = from.get(g); i !== undefined && i !== s; i = from.get(i)) path.push(i);
+        stop(); draw();
+        status.innerHTML = `<b>Found it:</b> ${Math.round(cost.get(g) * 10) / 10} steps, after looking at ${looked} of ${COLS * ROWS} squares.`;
+        return true;
+      }
+      open.delete(best); closed.add(best); looked++;
+      const bx = best % COLS, by = Math.floor(best / COLS);
+      for (const [dx, dy, d] of steps) {
+        const x = bx + dx, y = by + dy;
+        if (x < 0 || y < 0 || x >= COLS || y >= ROWS || cells[at(x, y)] === WALL) continue;
+        if (dx && dy && (cells[at(bx + dx, by)] === WALL || cells[at(bx, by + dy)] === WALL)) continue; // no cutting corners
+        const i = at(x, y), c = cost.get(best) + d;
+        if (closed.has(i) || (cost.has(i) && cost.get(i) <= c)) continue;
+        cost.set(i, c); from.set(i, best); open.add(i);
+      }
+      return false;
+    };
+    status.textContent = 'Searching…';
+    timer = setInterval(() => {
+      const perTick = +document.getElementById('speed').value;
+      for (let k = 0; k < perTick; k++) if (step()) return;
+      draw();
+    }, 30);
+  }
+
+  // Drawing walls and dragging the two ends.
+  let drag = null;
+  const cellAt = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: Math.min(COLS - 1, Math.max(0, Math.floor((e.clientX - r.left) / size))), y: Math.min(ROWS - 1, Math.max(0, Math.floor((e.clientY - r.top) / size))) };
+  };
+  const same = (a, b) => a.x === b.x && a.y === b.y;
+  function apply(c) {
+    if (drag === 'start' || drag === 'goal') {
+      if (cells[at(c.x, c.y)] === WALL || same(c, drag === 'start' ? goal : start)) return;
+      if (drag === 'start') start = c; else goal = c;
+    } else if (!same(c, start) && !same(c, goal)) cells[at(c.x, c.y)] = drag === 'wall' ? WALL : EMPTY;
+    draw();
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    reset();
+    const c = cellAt(e);
+    drag = same(c, start) ? 'start' : same(c, goal) ? 'goal' : cells[at(c.x, c.y)] === WALL ? 'erase' : 'wall';
+    canvas.setPointerCapture(e.pointerId);
+    apply(c);
+  });
+  canvas.addEventListener('pointermove', (e) => { if (drag) apply(cellAt(e)); });
+  const end = () => { drag = null; };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  document.getElementById('run').addEventListener('click', search);
+  document.getElementById('clear').addEventListener('click', () => { cells.fill(EMPTY); reset(); status.textContent = 'Walls cleared.'; });
+  document.getElementById('maze').addEventListener('click', () => {
+    for (let i = 0; i < cells.length; i++) cells[i] = Math.random() < 0.3 ? WALL : EMPTY;
+    cells[at(start.x, start.y)] = cells[at(goal.x, goal.y)] = EMPTY;
+    reset();
+    status.textContent = 'New walls. Press "Find the path".';
+  });
+  addEventListener('resize', resize);
+  resize();
+  // Start with something to look at.
+  for (let y = 3; y < ROWS - 3; y++) cells[at(COLS >> 1, y)] = WALL;
+  for (let x = (COLS >> 1) - 6; x < COLS >> 1; x++) cells[at(x, 3)] = WALL;
+  draw();
+  setTimeout(search, 500);
+})();
+</script>
+</body>
+</html>

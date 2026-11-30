@@ -1,0 +1,27 @@
+/* Shared look for the small hand-written demos (Path Finder, Sudoku). Matches css/talk.css. */
+:root {
+  --bg: #161d15; --panel: #243223; --line: rgba(224, 233, 225, 0.14); --ink: #f0f4f1; --ink-dim: #a9b8ab;
+  --accent: #c5dd9a; --accent-ink: #18210f; --warn: #f3c2b4;
+  --serif: "Cardo", Georgia, "Times New Roman", serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+main { max-width: 900px; margin: 0 auto; padding: 20px 16px 32px; }
+h1 { margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 30px; }
+.sub { margin: 0 0 16px; color: var(--ink-dim); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+button, select {
+  font: inherit; font-size: 15px; color: var(--ink); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+}
+button:hover, select:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label { color: var(--ink-dim); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+input[type="range"] { accent-color: var(--accent); width: 110px; }
+.status { min-height: 1.5em; margin: 10px 0 0; color: var(--ink-dim); font-size: 15px; }
+.status b { color: var(--ink); font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: var(--ink-dim); font-size: 13px; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+a { color: var(--accent); }
