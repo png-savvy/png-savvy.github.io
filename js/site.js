@@ -2,8 +2,18 @@
 // show for a project (its demo, its recording or a poster).
 window.Site = (() => {
   const meta = document.querySelector('meta[name="chat-api"]');
-  const API = (meta && meta.content.trim()) || "/api/chat";
+  // When the site is run from the dev server (npm run dev), the chat is the local one, not the published worker,
+  // which only answers pages on the real domain.
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const API = (!local && meta && meta.content.trim()) || "/api/chat";
   const EMAIL = "zachbeall2017@gmail.com";
+  // A random id for this page load, so the log can tell one visit's actions and questions from another's.
+  // It is not stored anywhere on the visitor's device and is new every time the page loads.
+  const sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
+  /** Tells the log what a visitor did: track("open", "reel"). Never holds anything they typed. Failing is fine. */
+  function track(name, detail) {
+    try { navigator.sendBeacon(API.replace(/chat$/, "event"), JSON.stringify({ sid, name, detail: String(detail || "").slice(0, 80) })); } catch {}
+  }
   const projects = window.PROJECTS;
   const bySlug = new Map(projects.map((p) => [p.slug, p]));
   const history = [];
@@ -104,7 +114,7 @@ window.Site = (() => {
       const res = await fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: history.concat({ role: "user", content: question }) }),
+        body: JSON.stringify({ sid, messages: history.concat({ role: "user", content: question }) }),
       });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error || "");
       const reader = res.body.getReader();
@@ -167,5 +177,5 @@ window.Site = (() => {
   }
   const verb = (p) => ({ frame: "Try it", video: "Watch", link: "Play", none: "About" })[target(p).kind];
 
-  return { projects, bySlug, el, url, render, ask, target, view, verb, EMAIL, isBusy: () => busy };
+  return { projects, bySlug, el, url, render, ask, target, view, verb, track, EMAIL, isBusy: () => busy };
 })();

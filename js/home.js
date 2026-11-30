@@ -37,18 +37,46 @@
     if (opened === p.slug) { if (!quiet) print("sys", p.name + " is already open."); return; }
     clearTimeout(clearing);
     opened = p.slug;
-    document.getElementById("sname").textContent = "~/projects/" + p.slug;
+    Site.track("open", p.slug);
+    document.getElementById("sname").textContent = (p === resume ? "~/" : "~/projects/") + tag(p);
     document.getElementById("snote").textContent = (p.demo && p.demo.note) || p.blurb;
     const view = Site.view(p);
+    const shown = p.story && view.tagName === "VIDEO" ? told(p, view) : view;
+    if (p.story && view.classList.contains("poster")) {
+      // With a story, the picture is shown whole at the top and the words sit under it, not over it.
+      view.classList.add("has-story");
+      view.style.backgroundImage = "";
+      const picture = el("img"); picture.src = Site.url(p.hero || p.img); picture.alt = p.name + " in play";
+      view.prepend(picture);
+      const blurb = view.querySelector(".poster-in p");
+      blurb.after(...p.story.lines.map((line) => el("p", "why", line)));
+    }
     screen.dataset.loading = "loading " + p.slug + "…";
-    screen.replaceChildren(view);
-    const ready = () => view.classList.add("ready");
+    screen.replaceChildren(shown);
+    const ready = () => shown.classList.add("ready");
     if (view.tagName === "IFRAME") { view.addEventListener("load", () => setTimeout(ready, 150), { once: true }); setTimeout(ready, 5000); }
     else if (view.tagName === "VIDEO") { view.addEventListener("loadeddata", ready, { once: true }); setTimeout(ready, 3000); }
     else requestAnimationFrame(() => requestAnimationFrame(ready));
     document.body.classList.add("split");
     if (!quiet) print("sys", p.name + " is open" + (innerWidth > 900 ? " on the right" : "") + ".");
     suggest();
+  }
+  /** A recording with its story beside it: the video keeps its own shape and the notes take the rest of the pane. */
+  function told(p, video) {
+    const box = el("div", "told"), media = el("div", "told-media"), notes = el("div", "told-notes");
+    video.controls = false; // a phone recording reads better without a bar across it; click to pause
+    video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+    media.append(video);
+    notes.append(el("small", null, p.kind.toLowerCase()), el("h2", null, p.name));
+    for (const line of p.story.lines) notes.append(el("p", null, line));
+    if (p.story.facts) {
+      const facts = el("dl");
+      for (const [key, value] of p.story.facts) facts.append(el("dt", null, key), el("dd", null, value));
+      notes.append(facts);
+    }
+    if (p.link) { const a = el("a", "poster-go", (p.linkLabel || "Open") + " ↗"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; notes.append(a); }
+    box.append(media, notes);
+    return box;
   }
   function close() {
     if (!opened) return;
@@ -58,9 +86,53 @@
     clearing = setTimeout(() => { if (!opened) screen.replaceChildren(); }, 700);
     suggest();
   }
+  // ---- Dragging the pane's edge to resize it ----
+  // The width lives in the --pane variable the layout already uses, kept between a usable app and a usable chat.
+  const grip = document.getElementById("grip");
+  const paneWidth = () => screen.parentElement.getBoundingClientRect().width;
+  function setPane(px, keep) {
+    if (px == null) document.body.style.removeProperty("--pane");
+    else document.body.style.setProperty("--pane", "clamp(360px, " + Math.round(px) + "px, calc(100vw - 340px))");
+    if (keep) try { px == null ? localStorage.removeItem("pane") : localStorage.setItem("pane", String(Math.round(paneWidth()))); } catch {}
+  }
+  try { const saved = Number(localStorage.getItem("pane")); if (saved > 0) setPane(saved); } catch {}
+  grip.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    document.body.classList.add("sizing");
+    const offset = innerWidth - e.clientX - paneWidth(); // keep the edge where it was grabbed
+    const move = (m) => setPane(innerWidth - m.clientX - offset);
+    const stop = () => {
+      grip.removeEventListener("pointermove", move);
+      document.body.classList.remove("sizing");
+      setPane(paneWidth(), true);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", stop, { once: true });
+    grip.addEventListener("pointercancel", stop, { once: true });
+  });
+  grip.addEventListener("dblclick", () => setPane(null, true));
+  grip.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setPane(paneWidth() + (e.key === "ArrowLeft" ? 40 : -40), true); }
+    else if (e.key === "Home" || e.key === "Enter") setPane(null, true);
+  });
+
+  // ---- The resume opens in the pane like a project (a dark page; the PDF is one click away inside it) ----
+  const resume = { slug: "resume", name: "Resume", blurb: "My resume.", demo: { src: "resume/", note: "The same resume as the PDF, in the site's colours. Download the PDF from the top of the page." } };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href="resume/"]');
+    // A plain click opens it here; a modified click opens the same dark page in its own tab.
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    run("open resume");
+  });
+
   document.getElementById("close").addEventListener("click", () => { close(); input.focus(); });
+  /** What a project is called in the list and after "open": its label if it has one, else its slug. */
+  const tag = (p) => p.label || p.slug;
   const flat = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  const find = (name) => projects.find((p) => [p.slug, p.name, ...(p.aliases || [])].some((n) => flat(n) === flat(name)))
+  const find = (name) => (flat(name) === "resume" || flat(name) === "cv" ? resume : null) || projects.find((p) => [p.slug, p.label || "", p.name, ...(p.aliases || [])].some((n) => flat(n) === flat(name)))
     || projects.find((p) => flat(p.slug).includes(flat(name)) || flat(p.name).includes(flat(name)));
 
   // ---- Commands the page answers by itself (instant, no AI call) ----
@@ -68,19 +140,19 @@
     me() {
       table([
         ["name", "Zachary Beall (Zach is fine)"],
-        ["now", "Royal Caribbean, Omnichannel Engineer: chatbots on LivePerson and with LLMs (2024 to present)"],
-        ["before", "JP Morgan Chase, Data Engineer: Hadoop, Spark, Hive, Kafka, a lot of SQL (2021 to 2024)"],
+        ["now", "Royal Caribbean Group, Software Developer: sole engineer for the guest webchat, with LLM chatbots handling about 250K conversations a month (2024 to present)"],
+        ["before", "JPMorgan Chase, Data Engineer: Hadoop, Spark, Hive, Kafka, a lot of SQL (2021 to 2024)"],
         ["school", "Dallas Baptist University, B.S. Mathematics and Computer Science, 2021"],
-        ["from", "Grew up in Papua New Guinea; in Dallas-Fort Worth since college"],
+        ["from", "Grew up in New Ireland, Papua New Guinea; in Dallas-Fort Worth since college"],
         ["goal", "Use AI to solve problems and automate as much as possible"],
       ]);
     },
     projects() {
       const box = el("div", "line res");
-      for (const p of projects) {
-        const row = el("div", "row"), b = el("button", null, p.slug);
-        b.addEventListener("click", () => run("open " + p.slug));
-        row.append(b, el("span", null, Site.verb(p).toLowerCase() + " · " + p.blurb));
+      for (const p of projects.filter((p) => !p.hidden)) {
+        const row = el("div", "row"), b = el("button", null, tag(p));
+        b.addEventListener("click", () => run("open " + tag(p)));
+        row.append(b, el("span", null, Site.verb(p).toLowerCase() + " · " + (p.short || p.blurb)));
         box.append(row);
       }
       lines.append(box);
@@ -114,22 +186,23 @@
         ["phone", "972-677-8069 (text first; I don't answer unknown numbers)"],
         ["github", ["github.com/png-savvy", "https://github.com/png-savvy"]],
         ["linkedin", ["linkedin.com/in/zachary-beall-11930b124", "https://linkedin.com/in/zachary-beall-11930b124/"]],
-        ["resume", ["resume.pdf", "resume.pdf"]],
+        ["resume", ["view resume", "resume/"]],
       ]);
     },
     help() {
-      table([["me, projects, skills, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
+      table([["about me, projects, skills, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
     },
     clear() { lines.replaceChildren(); close(); asked.clear(); recent = []; banner(); },
     close() { if (opened) { print("sys", "Closed."); close(); } else print("sys", "Nothing is open."); },
-    more() { more.hidden = !more.hidden; suggest(); down(); },
+    more() { more.hidden = !more.hidden; dots.setAttribute("aria-expanded", String(!more.hidden)); suggest(); down(); },
   };
-  Object.assign(commands, { whoami: commands.me, about: commands.me, ls: commands.projects, exit: commands.close, "?": commands.help, "...": commands.more, email: commands.contact });
+  Object.assign(commands, { "about me": commands.me, whoami: commands.me, about: commands.me, ls: commands.projects, exit: commands.close, "?": commands.help, "...": commands.more, email: commands.contact });
 
   // ---- The bar: the same six, always ----
-  for (const name of ["me", "projects", "skills", "fun", "contact", "..."]) {
+  let dots;
+  for (const name of ["about me", "projects", "skills", "fun", "contact", "..."]) {
     const b = el("button", name === "..." ? "dots" : null, name === "..." ? "more" : name);
-    if (name === "...") b.setAttribute("aria-label", "More suggestions");
+    if (name === "...") { b.setAttribute("aria-label", "More suggestions"); b.setAttribute("aria-expanded", "false"); dots = b; }
     b.addEventListener("click", () => (name === "..." ? commands.more() : run(name)));
     document.getElementById("keys").append(b);
   }
@@ -138,16 +211,15 @@
   const follow = {
     "last-ember": "how do phones become controllers?", mani: "how does mani import bank transactions?", reel: "how does reel judge a tv show?",
     "path-finder": "tell me about path finder", sudoku: "how does the sudoku solver work?", "tok-pisin": "why a tok pisin dictionary?",
-    ssbu: "how does the smash tracker work?", "freebie-finder": "how does freebie finder collect deals?",
+    ssbu: "how does the smash tracker work?", "solar-system": "why draw the solar system around the earth?",
   };
   const general = ["what do you do for work?", "what can I try right here?", "what have you built with AI?", "what runs on your home lab?", "how did you build this site?", "where did you grow up?"];
   function suggest() {
     const list = [];
     const add = (text, isCommand) => { if (text && list.length < 5 && !asked.has(text) && !list.some((s) => s[0] === text)) list.push([text, isCommand]); };
-    if (opened) add("close", true);
-    for (const slug of recent) if (slug !== opened) add("open " + slug, true);
+    for (const slug of recent) if (slug !== opened) add("open " + tag(bySlug.get(slug)), true);
     for (const slug of opened ? [opened, ...recent] : recent) add(follow[slug]);
-    if (!recent.length && !opened) add("open mani", true);
+    if (!recent.length && !opened) add("open budget-app", true);
     for (const text of general) add(text);
     more.replaceChildren(...list.map(([text, isCommand]) => {
       const b = el("button", isCommand ? "run" : null, text);
@@ -164,11 +236,12 @@
     asked.add(text);
     echo(text);
     const word = text.toLowerCase();
+    if (word === "resume" || word === "cv") text = "open resume";
     const opening = /^(open|run|play|watch|try|start|cd)\s+(.+)$/i.exec(text);
-    if (commands[word]) { commands[word](); suggest(); down(); return; }
+    if (commands[word]) { Site.track("command", word); commands[word](); suggest(); down(); return; }
     if (opening) {
       const p = find(opening[2]);
-      if (p) { recent = [p.slug, ...recent.filter((s) => s !== p.slug)].slice(0, 3); open(p); }
+      if (p) { if (p !== resume) recent = [p.slug, ...recent.filter((s) => s !== p.slug)].slice(0, 3); open(p); }
       else print("res err", "I don't have a project called \"" + opening[2] + "\". Try: projects");
       suggest(); return;
     }
@@ -179,7 +252,7 @@
     down();
     let auto = false;
     const paint = ({ text, slugs, done }) => {
-      Site.render(res, text, (p) => run("open " + p.slug));
+      Site.render(res, text, (p) => run("open " + tag(p)));
       if (!done && res.lastElementChild) res.lastElementChild.append(" ", caret);
       // On a wide screen, the first thing an answer is about opens beside the terminal while it is still typing.
       if (!auto && slugs.length && innerWidth > 900) { auto = true; open(bySlug.get(slugs[0]), true); }
@@ -207,8 +280,20 @@
   document.getElementById("clear").addEventListener("click", () => { commands.clear(); suggest(); input.focus(); });
 
   // A link such as zacharybeall.com/#mani opens that project straight away.
-  const linked = bySlug.get(location.hash.slice(1));
-  if (linked) { recent = [linked.slug]; open(linked, true); }
+  const linked = location.hash === "#resume" ? resume : bySlug.get(location.hash.slice(1));
+  if (linked) { recent = linked === resume ? [] : [linked.slug]; open(linked, true); }
+
+  // For the log: that someone came and from where, and which links out they follow. Nothing they type is sent here.
+  let from = "direct";
+  try { if (document.referrer) from = new URL(document.referrer).hostname; } catch {}
+  Site.track("visit", from + (location.hash ? " " + location.hash : ""));
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a) return;
+    const href = a.getAttribute("href");
+    if (href.startsWith("mailto:")) Site.track("link", "email");
+    else if (/^https?:/.test(href)) Site.track("link", href.replace(/^https?:\/\/(www\.)?/, ""));
+  });
 
   suggest();
   if (matchMedia("(pointer: fine)").matches) input.focus();

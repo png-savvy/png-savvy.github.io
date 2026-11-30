@@ -1,6 +1,7 @@
 // One chat turn: validate the request, call Claude, stream the reply back as server-sent events.
 // Runs unchanged in a Cloudflare Worker (worker.js) and in Node (dev.js).
 import Anthropic from "@anthropic-ai/sdk";
+import { MARK, logQuestion } from "./track.js";
 
 const MAX_TURNS = 24; // messages in one conversation (user + assistant)
 const MAX_USER_CHARS = 600;
@@ -28,6 +29,10 @@ Stay on the subject of Zach: his work, his projects, and his interests and taste
 Style: conversational and direct, like a person talking about their own work. Usually two to five sentences; go longer only when asked for detail. Plain text with no headings or tables; a short dashed list is fine when listing several things. You may use **bold** sparingly and may write links as full URLs.
 
 Showing projects: when a project is central to your answer, put its tag on a line by itself, exactly as it appears in the notes, for example [[last-ember]]. The site removes the tag from the text and opens that project in a pane beside the chat, so the first tag you write decides what the visitor sees. When a visitor asks what they can try, play or see working, show those projects' tags. Use at most three tags in a reply, only tags that appear in the notes, and never mention the tags or the notes themselves.
+
+Gaps: whenever the notes do not contain what the visitor asked for, so that you have to say you haven't written it down (even if you could answer part of it), end your reply with ${MARK} on a line by itself. The site removes it and uses it to tell Zach what to add. Do not add it when the notes answered the question, or when you declined something off-topic, and never mention it.
+
+Projects held back: everything under the notes heading "Only when asked" is off the menu. When you list or summarise what Zach has built, what is on this site, or what a visitor can try, name only the projects outside that section, and do not hint that others exist ("a few earlier projects" is a hint). Name a held-back project only when the visitor's own message names it or asks about its specific subject; then answer about that one project fully and use its tag.
 
 <notes>
 ${notes}
@@ -80,7 +85,7 @@ function json(status, data, headers) {
   });
 }
 
-export async function handleChat(request, env, knowledge, clientIp) {
+export async function handleChat(request, env, knowledge, clientIp, ctx) {
   const origin = request.headers.get("origin");
   const allowed = allowedOrigins(env);
   const cors = {};
@@ -141,10 +146,24 @@ export async function handleChat(request, env, knowledge, clientIp) {
       stream.on("text", (text) => send({ type: "delta", text }));
       try {
         const message = await stream.finalMessage();
-        if (message.stop_reason === "refusal") {
+        const refused = message.stop_reason === "refusal";
+        if (refused) {
           send({ type: "replace", text: "I can't help with that one. Ask me about my work or projects, or email me at zachbeall2017@gmail.com." });
         }
         send({ type: "done" });
+        // Keep a record of what was asked, and flag it when the notes had no answer. This runs after the reply
+        // has gone out, so a slow or failed log never holds a visitor up.
+        const reply = message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+        const logging = logQuestion(env, {
+          sid: body.sid,
+          turn: (messages.length + 1) / 2,
+          question: messages[messages.length - 1].content,
+          reply: reply.replace(MARK, "").trim(),
+          flag: refused ? "refused" : reply.includes(MARK) ? "unanswered" : "",
+          country: request.cf && request.cf.country,
+        });
+        if (ctx && ctx.waitUntil) ctx.waitUntil(logging);
+        else await logging;
       } catch (err) {
         if (err instanceof Anthropic.APIUserAbortError) return;
         let message = "Something went wrong on my end. Try again, or email me at zachbeall2017@gmail.com.";

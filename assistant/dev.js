@@ -7,6 +7,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { handleChat } from "./chat.js";
+import { handleEvent } from "./track.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(here, "..");
@@ -35,6 +36,15 @@ http
       url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     } catch {
       return res.writeHead(400).end("Bad request"); // a malformed address must not take the preview down
+    }
+    if (url.pathname === "/api/event") {
+      // The preview has no database: the event is checked and dropped, and printed so you can see the page reporting.
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const text = Buffer.concat(chunks).toString();
+      const response = await handleEvent(new Request(url, { method: req.method, headers: req.headers, body: req.method === "POST" ? text : undefined }), env, req.socket.remoteAddress);
+      if (response.status === 204) console.log("event:", text);
+      return res.writeHead(response.status).end();
     }
     if (url.pathname === "/api/chat") {
       const chunks = [];

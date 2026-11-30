@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zachary Beall — Resume</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* The resume as a page, in the site's colours. The words are kept the same as Resume.docx / resume.pdf: when one
+   changes, change the other. Dark by default; the Light button and printing both switch to black on white. */
+:root { --bg: #0a0c0b; --ink: #bcc8c0; --bright: #eef4f0; --dim: #7d8a82; --rule: #1f2622; --acc: #33ff33; --acc-ink: #031403; }
+:root.light { --bg: #ffffff; --ink: #2a2f2c; --bright: #0c0f0d; --dim: #5d6761; --rule: #d9dedb; --acc: #0b6b0b; --acc-ink: #ffffff; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; } html.light { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+a { color: inherit; text-decoration-color: var(--dim); text-underline-offset: 3px; }
+a:hover { color: var(--acc); }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; background: linear-gradient(var(--bg) 70%, transparent); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
+.bar a, .bar button { font: inherit; cursor: pointer; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 5px 14px; text-decoration: none; }
+.bar a { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.bar a:hover { color: var(--acc-ink); filter: brightness(1.1); } .bar button:hover { color: var(--bright); border-color: var(--dim); }
+main { max-width: 800px; margin: 0 auto; padding: 4px 32px 56px; }
+h1 { margin: 0; font-weight: 500; font-size: 34px; letter-spacing: -0.01em; color: var(--bright); }
+.reach { margin: 6px 0 0; color: var(--dim); font-size: 14px; }
+.reach span { white-space: nowrap; } .reach span + span::before { content: "|"; margin: 0 9px; color: var(--rule); }
+.summary { margin: 18px 0 0; }
+h2 { margin: 30px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font: 500 13px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
+.job { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 16px 0 6px; }
+h2 + .job { margin-top: 0; }
+.job b { font-weight: 600; color: var(--bright); }
+.job span { flex: none; color: var(--dim); font: 13px "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; }
+ul { margin: 0; padding-left: 18px; } li { margin: 0 0 5px; } li::marker { color: var(--dim); }
+.skills { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; }
+.skills dt { color: var(--bright); font-weight: 500; } .skills dd { margin: 0; }
+p { margin: 0; }
+@media (max-width: 560px) { main { padding: 4px 18px 40px; } .job { flex-direction: column; gap: 0; } .skills { grid-template-columns: 1fr; gap: 0; } .skills dd { margin-bottom: 8px; } }
+@media print { :root { --bg: #fff; --ink: #222; --bright: #000; --dim: #555; --rule: #ccc; --acc: #000; } .bar { display: none; } main { padding: 0; max-width: none; } body { font-size: 11pt; } }
+</style>
+</head>
+<body>
+<div class="bar"><button id="look" type="button">Light</button><a href="../resume.pdf" target="_blank" rel="noopener">Download PDF</a></div>
+<main>
+  <h1>Zachary Beall</h1>
+  <p class="reach"><span><a href="mailto:zachbeall2017@gmail.com">zachbeall2017@gmail.com</a></span><span>972-677-8069</span><span>Dallas–Fort Worth, TX</span></p>
+  <p class="reach"><span><a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">linkedin.com/in/zachary-beall-11930b124</a></span><span><a href="https://github.com/png-savvy" target="_blank" rel="noopener">github.com/png-savvy</a></span><span><a href="https://zacharybeall.com" target="_blank" rel="noopener">zacharybeall.com</a></span></p>
+  <p class="summary">Software engineer specializing in conversational AI and LLM applications. Sole engineer for Royal Caribbean Group’s guest webchat: LLM-powered chatbots serving ~250K conversations a month across three cruise brands. Previously Data Engineer at JPMorgan Chase.</p>
+
+  <h2>Experience</h2>
+  <div class="job"><b>Software Developer, Royal Caribbean Group</b><span>Jan 2024 – Present</span></div>
+  <ul>
+    <li>Own engineering for the guest webchat platform (LivePerson): ~250K conversations a month across Royal Caribbean, Celebrity Cruises and Silversea, supporting ~1,000 live agents</li>
+    <li>Build and maintain 20+ production chatbots, including LLM-powered FAQ bots, that route guests across 70+ agent queues and handle 40%+ of conversations without a live agent</li>
+    <li>Built a React agent-assist widget, embedded in the agent workspace and available to all ~1,000 agents, that shows guest details and past and future bookings mid-chat</li>
+    <li>Added LLM-powered tools to the widget: conversation summaries that extract booking ID, ship, guest intent, sentiment and urgency; message rewriting (simplify, clarify, rephrase) in a chosen tone; and two-way translation</li>
+    <li>Launched webchat in 6+ new markets, including Brazil, Mexico and Norway</li>
+    <li>Operate a RAG auto-response service (NestJS on AWS EKS, Azure Databricks Model Serving) that answers guest questions from scraped website content, includes relevant links, and escalates to a live agent when needed</li>
+  </ul>
+  <div class="job"><b>Data Engineer, JPMorgan Chase</b><span>Aug 2021 – Jan 2024</span></div>
+  <ul>
+    <li>Built ETL pipelines with Hadoop, Hive, Spark and Kafka that produced data models used by business teams</li>
+    <li>Tuned query performance and contributed to migrating data pipelines to AWS</li>
+  </ul>
+  <div class="job"><b>Systems Administrator, Dallas Baptist University</b><span>May 2019 – May 2020</span></div>
+  <ul>
+    <li>Automated administrative tasks with PowerShell scripts and REST APIs; provided technical support to staff and students</li>
+  </ul>
+
+  <h2>Projects</h2>
+  <div class="job"><b>Last Ember – Node.js, WebSockets, Canvas</b><span><a href="https://games.zacharybeall.com/last-ember/" target="_blank" rel="noopener">games.zacharybeall.com/last-ember ↗</a></span></div>
+  <ul>
+    <li>Built and published a co-op zombie defense game where phones are the controllers; friends join with a code</li>
+    <li>Self-hosted on my home lab via Cloudflare; wrote a gateway that runs each session as its own isolated process</li>
+  </ul>
+  <div class="job"><b>Audio Dictionary – Flutter</b><span><a href="https://play.google.com/store/apps/details?id=com.dictionary.PE_4" target="_blank" rel="noopener">Google Play ↗</a></span></div>
+  <ul>
+    <li>Built and published a mobile audio dictionary for learners of Tok Pisin; 1K+ downloads on Google Play</li>
+  </ul>
+  <div class="job"><b>Mani – TypeScript, React, SQLite, Docker</b><span><a href="https://github.com/png-savvy/mani" target="_blank" rel="noopener">github.com/png-savvy/mani ↗</a></span></div>
+  <ul>
+    <li>Built a self-hosted zero-based budgeting app that imports bank and credit card transactions automatically</li>
+  </ul>
+
+  <h2>Skills</h2>
+  <dl class="skills">
+    <dt>Languages</dt><dd>Python, TypeScript/JavaScript, SQL</dd>
+    <dt>AI/LLM</dt><dd>LLM chatbots, RAG, LangChain, Databricks Model Serving, Claude Code</dd>
+    <dt>Web &amp; Platforms</dt><dd>React, Node.js/NestJS, WebSockets, Flutter, LivePerson Conversational Cloud</dd>
+    <dt>Data &amp; Cloud</dt><dd>Spark, Hadoop, Hive, Kafka, AWS (EKS, ECR, Secrets Manager), Azure Databricks, Docker, GitHub Actions</dd>
+  </dl>
+
+  <h2>Education</h2>
+  <div class="job"><b>Dallas Baptist University – BS in Mathematics and Computer Science (GPA 3.8)</b><span>May 2021</span></div>
+
+  <h2>Interests</h2>
+  <p>Sports (basketball, volleyball, racket sports), board games (Root, Space Base, Fate of the Fellowship), video games (Halo, Mario Party, Smash Bros.)</p>
+</main>
+<script>
+// Dark unless the reader asks for light; the choice is remembered on this device when the browser allows it.
+(function () {
+  const root = document.documentElement, button = document.getElementById("look");
+  const set = (light) => { root.classList.toggle("light", light); button.textContent = light ? "Dark" : "Light"; };
+  try { set(localStorage.getItem("resume-look") === "light"); } catch {}
+  button.addEventListener("click", () => { const light = !root.classList.contains("light"); set(light); try { localStorage.setItem("resume-look", light ? "light" : "dark"); } catch {} });
+})();
+</script>
+</body>
+</html>

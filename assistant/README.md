@@ -66,3 +66,21 @@ After changing `knowledge.md`, run `npx wrangler deploy` again.
 The default model is `claude-haiku-5-5` at low effort: roughly $0.70 per 1,000 answers, so
 under $1 a month for a personal site. To trade cost for quality, set `CHAT_MODEL` in
 `wrangler.toml` to `claude-sonnet-5-5` (about 20 times the price) or `claude-opus-5-5` (about 40).
+
+## Visitor log and phone alerts
+
+The worker keeps a small log in a Cloudflare D1 database (`talk-to-zach`) and sends phone alerts through
+[ntfy](https://ntfy.sh). The code is `track.js`; the tables are in `schema.sql`.
+
+- **What is kept:** each question and reply, the time, the country Cloudflare reports, and a random id for that
+  page load. Also what the page reports about a visit: that it happened and from which site, quick replies used,
+  projects opened, links followed. No IP addresses and no cookies.
+- **Unanswered questions:** the assistant ends a reply with `[[unanswered]]` when the notes did not cover the
+  question. The page hides it; the worker flags the row and sends an alert straight away.
+- **Daily summary:** at 14:00 UTC the worker sends yesterday's numbers. Quiet days send nothing.
+- **Reading it:** `npm run unanswered`, `npm run questions`, `npm run stats`.
+- **Alerts:** subscribe in the ntfy app to the topic stored in the `NTFY_TOPIC` secret (a copy is in `.dev.vars`,
+  which is not committed). To change it: `npx wrangler secret put NTFY_TOPIC`. Anyone who knows the topic name can
+  read the alerts, so keep it out of the repo.
+- **Setting up from scratch:** `npx wrangler d1 create talk-to-zach`, put the id in `wrangler.toml`, then
+  `npx wrangler d1 execute talk-to-zach --remote --file schema.sql`.
