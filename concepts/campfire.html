@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zachary Beall — Campfire concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chat-api" content="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Concept 9: one dark scene with a fire in the middle, borrowed from Last Ember. Projects are lanterns out in the
+   dark; the pointer is the light you carry to them. A plain list is one tap away. */
+:root { --night: #070605; --ink: #f5e6cc; --dim: #b39f84; --fire: #ffb54a; --panel: rgba(20, 14, 9, 0.92); --line: rgba(255, 200, 130, 0.22);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --sans: "Instrument Sans", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; color-scheme: dark; }
+body { background: var(--night); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; }
+a { color: var(--fire); }
+canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 24px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.top h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(24px, 3.4vw, 40px); line-height: 1; letter-spacing: -0.01em; }
+.top p { margin: 6px 0 0; color: var(--dim); }
+.top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; align-items: center; font-size: 14px; }
+.pill { cursor: pointer; border: 1px solid var(--line); background: rgba(20, 14, 9, 0.7); color: var(--ink); border-radius: 999px; padding: 6px 14px; }
+.pill:hover, .pill:focus-visible { border-color: var(--fire); outline: 0; }
+
+/* Lanterns: real buttons laid over the scene. --near (0 to 1) is set from how close the light is. */
+.lamp { all: unset; cursor: pointer; position: fixed; z-index: 3; transform: translate(-50%, -50%); text-align: center; --near: 0; width: 150px; padding: 8px 0; }
+.lamp i { display: block; width: 14px; height: 14px; margin: 0 auto 8px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 calc(10px + var(--near) * 34px) calc(2px + var(--near) * 12px) rgba(255, 180, 80, calc(0.35 + var(--near) * 0.5)); transition: transform 0.2s; }
+.lamp b { display: block; font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 1.15; opacity: calc(0.28 + var(--near) * 0.72); }
+.lamp span { display: block; font-size: 13px; color: var(--dim); opacity: var(--near); max-width: 150px; margin: 2px auto 0; }
+.lamp em { display: inline-block; margin-top: 6px; font-style: normal; font-size: 12.5px; font-weight: 600; color: #1a1206; background: var(--fire); border-radius: 999px; padding: 2px 10px; opacity: var(--near); }
+.lamp:hover i, .lamp:focus-visible i { transform: scale(1.5); }
+.lamp:focus-visible { --near: 1; outline: 1px dashed var(--line); outline-offset: 4px; border-radius: 12px; }
+
+/* By the fire */
+.hearth { position: fixed; z-index: 4; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); }
+.hearth form { display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 20px; }
+.hearth form:focus-within { border-color: var(--fire); }
+.hearth input { flex: 1; min-width: 0; font: inherit; font-size: 16px; background: transparent; border: 0; outline: 0; color: var(--ink); }
+.hearth input::placeholder { color: var(--dim); }
+.hearth form button { cursor: pointer; border: 0; border-radius: 999px; padding: 8px 18px; background: var(--fire); color: #1a1206; font-weight: 600; }
+.hint { text-align: center; margin: 0 0 10px; color: var(--dim); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.said { margin-bottom: 10px; max-height: 42vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
+.said .q { color: var(--dim); font-size: 13.5px; margin-bottom: 6px; }
+.said p { margin: 0 0 9px; } .said ul { margin: 0 0 9px; padding-left: 20px; } .said > div > :last-child { margin-bottom: 0; }
+.said .go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+/* The plain list, and an opened project */
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(4, 3, 2, 0.8); backdrop-filter: blur(4px); display: grid; padding: 16px; }
+.sheet[hidden] { display: none; }
+.sheet .box { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 1400px; margin: 0 auto; background: #15100b; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.sheet .box.narrow { max-width: 640px; align-self: center; max-height: 100%; }
+.sheet header { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.sheet header div { flex: 1; min-width: 0; } .sheet header b { font-family: var(--display); font-size: 20px; } .sheet header small { display: block; color: var(--dim); }
+.sheet header button { cursor: pointer; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 20px; }
+.sheet .view { flex: 1; min-height: 0; display: grid; background: #000; }
+.sheet iframe, .sheet video { width: 100%; height: 100%; border: 0; }
+.rows { overflow: auto; padding: 6px 18px 14px; }
+.rows button, .rows a { all: unset; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; width: 100%; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.rows b { font-family: var(--display); font-size: 17px; } .rows span { grid-column: 1; color: var(--dim); font-size: 14px; } .rows em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; color: var(--fire); font-size: 14px; white-space: nowrap; }
+.rows button:hover b, .rows a:hover b, .rows button:focus-visible b, .rows a:focus-visible b { color: var(--fire); }
+.about { padding: 18px; overflow: auto; }
+.about img { width: 100%; border-radius: 10px; }
+.about .go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cta { cursor: pointer; display: inline-block; border: 0; border-radius: 999px; padding: 7px 16px; background: var(--fire); color: #1a1206; font-weight: 600; text-decoration: none; }
+.cta.alt { background: transparent; color: var(--fire); box-shadow: inset 0 0 0 1.5px var(--fire); }
+
+/* On a wide screen the answer sits to one side, so it never covers the fire or the lanterns near it. */
+@media (min-width: 1100px) { .said { position: fixed; left: 24px; bottom: 22px; width: 340px; max-height: 60vh; margin: 0; } }
+@media (max-width: 700px) {
+  .top { padding: 14px 16px; } .top nav a { display: none; }
+  .lamp { width: 104px; } .lamp b { font-size: 14.5px; } .lamp span { display: none; }
+  .sheet { padding: 0; } .sheet .box { border-radius: 0; border: 0; }
+}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="top">
+  <div><h1>Zachary Beall</h1><p>Software engineer · chatbots, LLMs, data</p></div>
+  <nav>
+    <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+    <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
+    <a href="index.html">All concepts</a>
+    <button class="pill" id="list">See everything as a list</button>
+  </nav>
+</div>
+<div id="lamps"></div>
+<div class="hearth">
+  <div class="said" id="said" hidden></div>
+  <p class="hint" id="hint">Carry your light to a lantern, or ask by the fire</p>
+  <form id="ask"><input id="q" maxlength="600" placeholder="Ask me anything" aria-label="Your question"><button>Ask</button></form>
+</div>
+<div class="sheet" id="sheet" hidden><div class="box" id="box"></div></div>
+
+<script src="../js/projects.js"></script>
+<script src="../js/site.js" data-base="../"></script>
+<script>
+(function () {
+  const { el, url, projects, bySlug, target } = Site;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
+  const dark = document.createElement("canvas"), dctx = dark.getContext("2d"); // the night, with holes cut where there is light
+  let W = 0, H = 0, fire = { x: 0, y: 0 }, light = { x: -999, y: -999 }, ground = null, heat = 1, talking = false;
+
+  // Lanterns in a ring around the fire; the ones you can use sit closest.
+  const order = ["last-ember", "mani", "reel", "path-finder", "sudoku", "tok-pisin", "ssbu", "freebie-finder"];
+  const lamps = order.map((slug, i) => {
+    const p = bySlug.get(slug), t = target(p);
+    const b = el("button", "lamp");
+    b.append(el("i"), el("b", null, p.name.replace("English Audio ", "")), el("span", null, p.blurb.split(". ")[0].replace(/\.$/, "") + "."));
+    b.append(el("em", null, t.kind === "frame" ? "Try it" : t.kind === "video" ? "Watch" : t.kind === "link" ? "Play" : "Read"));
+    b.addEventListener("click", () => openProject(p));
+    document.getElementById("lamps").append(b);
+    // Three close to the fire, a third of the way round from each other; the other five further out.
+    const inner = i < 3;
+    const angle = inner ? -Math.PI / 2 + (i / 3) * Math.PI * 2 + 0.5 : -Math.PI / 2 + ((i - 3) / 5) * Math.PI * 2 - 0.25;
+    return { node: b, angle, ring: inner ? 0.56 : 1, x: 0, y: 0, near: 0 };
+  });
+
+  function layout() {
+    W = canvas.width = dark.width = innerWidth; H = canvas.height = dark.height = innerHeight;
+    fire = { x: W / 2, y: H * 0.5 };
+    const rx = Math.min(W * 0.41, 620), ry = Math.min(H * 0.33, 300);
+    for (const l of lamps) {
+      l.x = fire.x + Math.cos(l.angle) * rx * l.ring;
+      l.y = fire.y - 10 + Math.sin(l.angle) * ry * l.ring;
+      l.node.style.left = l.x + "px"; l.node.style.top = l.y + "px";
+    }
+    // The ground is drawn once: dirt, scattered stones and grass tufts.
+    ground = document.createElement("canvas"); ground.width = W; ground.height = H;
+    const g = ground.getContext("2d");
+    g.fillStyle = "#2a2118"; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * H / 260; i++) {
+      const v = Math.random();
+      g.fillStyle = v < 0.5 ? "rgba(20,15,10,.5)" : v < 0.85 ? "rgba(70,56,38,.5)" : "rgba(58,74,40,.6)";
+      g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 3, 1 + Math.random() * 2);
+    }
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * 7; g.fillStyle = i % 2 ? "#4a4038" : "#5a4f44"; g.beginPath(); g.ellipse(fire.x + Math.cos(a) * 34, fire.y + 14 + Math.sin(a) * 16, 9, 6, a, 0, 7); g.fill(); }
+    g.strokeStyle = "#3a2414"; g.lineWidth = 7; g.lineCap = "round";
+    for (const a of [0.5, 2.2, 3.9]) { g.beginPath(); g.moveTo(fire.x - Math.cos(a) * 22, fire.y + 14 - Math.sin(a) * 9); g.lineTo(fire.x + Math.cos(a) * 22, fire.y + 14 + Math.sin(a) * 9); g.stroke(); }
+  }
+
+  let flames = [];
+  function hole(x, y, r, strength) {
+    const grad = dctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, `rgba(0,0,0,${strength})`); grad.addColorStop(1, "rgba(0,0,0,0)");
+    dctx.fillStyle = grad; dctx.beginPath(); dctx.arc(x, y, r, 0, 7); dctx.fill();
+  }
+  function frame(now) {
+    heat += ((talking ? 1.7 : 1) - heat) * 0.05; // the fire burns up while the assistant is answering
+    const flick = calm ? 1 : 0.94 + Math.sin(now / 90) * 0.03 + Math.random() * 0.04;
+    ctx.drawImage(ground, 0, 0);
+    // Warm glow on the ground, then the flames.
+    const glow = ctx.createRadialGradient(fire.x, fire.y, 0, fire.x, fire.y, 260 * heat);
+    glow.addColorStop(0, "rgba(255,150,50,.5)"); glow.addColorStop(1, "rgba(255,150,50,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    if (!calm && flames.length < 70 * heat) flames.push({ x: fire.x + (Math.random() - 0.5) * 26, y: fire.y + 10, vy: -0.9 - Math.random() * 1.5 * heat, life: 1, r: 7 + Math.random() * 9 });
+    ctx.globalCompositeOperation = "lighter";
+    for (const f of flames) {
+      f.y += f.vy; f.x += (fire.x - f.x) * 0.02 + (Math.random() - 0.5) * 0.9; f.life -= 0.022;
+      ctx.fillStyle = f.life > 0.6 ? `rgba(255,230,150,${f.life * 0.5})` : f.life > 0.3 ? `rgba(255,150,50,${f.life * 0.5})` : `rgba(210,60,20,${f.life * 0.45})`;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r * Math.max(0, f.life), 0, 7); ctx.fill();
+    }
+    if (calm) { ctx.fillStyle = "rgba(255,190,90,.9)"; ctx.beginPath(); ctx.ellipse(fire.x, fire.y - 8, 13, 22, 0, 0, 7); ctx.fill(); }
+    ctx.globalCompositeOperation = "source-over";
+    flames = flames.filter((f) => f.life > 0);
+
+    // Darkness over everything, cut away around the fire, the carried light and each lantern.
+    dctx.globalCompositeOperation = "source-over"; dctx.clearRect(0, 0, W, H);
+    dctx.fillStyle = "rgba(4,3,2,.965)"; dctx.fillRect(0, 0, W, H);
+    dctx.globalCompositeOperation = "destination-out";
+    hole(fire.x, fire.y, 250 * heat * flick, 1);
+    hole(light.x, light.y, 210, 0.95);
+    for (const l of lamps) {
+      const d = Math.min(Math.hypot(l.x - light.x, l.y - light.y), Math.hypot(l.x - fire.x, l.y - fire.y) * 1.35 / heat);
+      const near = Math.max(0, Math.min(1, 1.25 - d / 210));
+      if (Math.abs(near - l.near) > 0.02) { l.near = near; l.node.style.setProperty("--near", near.toFixed(2)); }
+      hole(l.x, l.y - 14, 46 + near * 60, 0.55 + near * 0.4);
+    }
+    ctx.drawImage(dark, 0, 0);
+    if (!calm) requestAnimationFrame(frame);
+  }
+  addEventListener("pointermove", (e) => { light = { x: e.clientX, y: e.clientY }; if (calm) frame(0); });
+  addEventListener("pointerdown", (e) => { light = { x: e.clientX, y: e.clientY }; });
+  addEventListener("resize", () => { layout(); if (calm) frame(0); });
+  layout(); frame(0);
+
+  // ---- Opening things ----
+  const sheet = document.getElementById("sheet"), box = document.getElementById("box");
+  let back = null;
+  function show(title, note, fill, narrow) {
+    back = document.activeElement;
+    box.className = "box" + (narrow ? " narrow" : "");
+    const head = el("header"), what = el("div"), x = el("button", null, "×");
+    what.append(el("b", null, title)); if (note) what.append(el("small", null, note));
+    x.setAttribute("aria-label", "Close"); x.addEventListener("click", hide);
+    head.append(what, x);
+    box.replaceChildren(head);
+    fill(box);
+    sheet.hidden = false; x.focus();
+  }
+  function hide() { if (sheet.hidden) return; sheet.hidden = true; box.replaceChildren(); if (back && back.focus) back.focus(); }
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) hide(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+
+  function openProject(p) {
+    const t = target(p);
+    if (t.kind === "frame" || t.kind === "video") {
+      return show(p.name, t.note, (into) => {
+        const view = el("div", "view"), media = el(t.kind === "frame" ? "iframe" : "video");
+        media.src = t.src;
+        if (t.kind === "video") media.controls = media.autoplay = media.loop = media.muted = media.playsInline = true; else media.title = p.name + " demo";
+        view.append(media); into.append(view);
+      });
+    }
+    show(p.name, p.stack, (into) => {
+      const about = el("div", "about");
+      if (p.img) { const img = el("img"); img.src = url(p.img); img.alt = p.name + " screenshot"; about.append(img); }
+      about.append(el("p", null, p.blurb));
+      const go = el("div", "go");
+      if (t.kind === "link") { const a = el("a", "cta", t.label + " ↗"); a.href = t.src; a.target = "_blank"; a.rel = "noopener"; go.append(a); }
+      if (p.link) { const a = el("a", "cta alt", (p.linkLabel || "Open") + " ↗"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; go.append(a); }
+      const more = el("button", "cta alt", "Ask me about it");
+      more.addEventListener("click", () => { hide(); send("Tell me about " + p.name + "."); });
+      go.append(more); about.append(go); into.append(about);
+    }, true);
+  }
+
+  document.getElementById("list").addEventListener("click", () => show("Everything", "The same things, without the walk", (into) => {
+    const rows = el("div", "rows");
+    for (const p of projects) {
+      const t = target(p), row = el("button");
+      row.append(el("b", null, p.name), el("em", null, t.kind === "frame" ? "Try it" : t.kind === "video" ? "Watch" : t.kind === "link" ? "Play" : "Read"), el("span", null, p.blurb));
+      row.addEventListener("click", () => openProject(p));
+      rows.append(row);
+    }
+    for (const [name, href, what] of [["Resume", "../resume.pdf", "PDF"], ["GitHub", "https://github.com/png-savvy", "png-savvy"], ["LinkedIn", "https://linkedin.com/in/zachary-beall-11930b124/", "Profile"]]) {
+      const a = el("a"); a.href = href; a.target = "_blank"; a.rel = "noopener";
+      a.append(el("b", null, name), el("em", null, "Open ↗"), el("span", null, what));
+      rows.append(a);
+    }
+    into.append(rows);
+  }, true));
+
+  // ---- Asking by the fire ----
+  const said = document.getElementById("said"), q = document.getElementById("q");
+  async function send(text) {
+    if (!text.trim() || Site.isBusy()) return;
+    document.getElementById("hint").hidden = true;
+    said.hidden = false;
+    const body = el("div", null, "…");
+    said.replaceChildren(el("div", "q", text), body);
+    talking = true;
+    const paint = ({ text, slugs }) => {
+      Site.render(body, text);
+      if (slugs.length) {
+        const go = el("div", "go");
+        for (const slug of slugs) { const p = bySlug.get(slug), b = el("button", "pill", "Go to " + p.name); b.addEventListener("click", () => openProject(p)); go.append(b); }
+        body.append(go);
+      }
+    };
+    const out = await Site.ask(text, paint);
+    talking = false;
+    if (out.error) Site.render(body, out.error); else paint(out);
+  }
+  document.getElementById("ask").addEventListener("submit", (e) => { e.preventDefault(); const text = q.value; q.value = ""; send(text); });
+})();
+</script>
+</body>
+</html>

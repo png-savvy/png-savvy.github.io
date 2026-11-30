@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zachary Beall — Everything Running concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chat-api" content="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Concept 6: no landing page. A wall of tiles, and every tile is already doing something when you arrive. */
+:root {
+  --bg: #0d1210; --tile: #18201c; --tile-2: #212b26; --line: rgba(220, 235, 225, 0.1); --ink: #edf2ed; --dim: #93a39a;
+  --lime: #c8e37e; --lime-ink: #1a2408; --ember: #ff9a3c; --warn: #f3b6a4;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; padding: 14px; }
+a { color: var(--lime); }
+button { font: inherit; }
+.wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 150px; grid-auto-flow: dense; gap: 12px; max-width: 1500px; margin: 0 auto; }
+.t { position: relative; overflow: hidden; background: var(--tile); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; min-width: 0; }
+button.t, a.t { all: unset; box-sizing: border-box; cursor: pointer; position: relative; overflow: hidden; background: var(--tile); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; min-width: 0; transition: border-color 0.15s, transform 0.15s; }
+button.t:hover, a.t:hover, button.t:focus-visible, a.t:focus-visible { border-color: var(--lime); transform: translateY(-2px); }
+.t.lit { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(200, 227, 126, 0.25); }
+/* Written with .wall in front so they outrank the "all: unset" on button and link tiles. */
+.wall > .w2 { grid-column: span 2; } .wall > .w3 { grid-column: span 3; } .wall > .w4 { grid-column: span 4; } .wall > .h2 { grid-row: span 2; } .wall > .h3 { grid-row: span 3; }
+.label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); display: flex; justify-content: space-between; gap: 10px; position: relative; z-index: 2; }
+.label em { font-style: normal; color: var(--lime); white-space: nowrap; }
+.label em::before { content: "● "; animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.t h2 { margin: 4px 0 0; font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; position: relative; z-index: 2; }
+.t p { margin: 4px 0 0; color: var(--dim); position: relative; z-index: 2; }
+.go { margin-top: auto; align-self: flex-start; position: relative; z-index: 2; background: var(--lime); color: var(--lime-ink); font-weight: 600; border-radius: 999px; padding: 5px 13px; font-size: 14px; }
+
+/* Who */
+.who h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(34px, 4.4vw, 58px); line-height: 0.98; letter-spacing: -0.02em; }
+.who p { color: var(--ink); font-size: 16px; max-width: 34em; margin-top: 10px; }
+.who nav { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14.5px; }
+
+/* Last Ember */
+.ember { background: #0a0806; color: #ffe9c9; }
+.ember img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.ember canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.ember::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(8, 6, 4, 0.92)); z-index: 1; }
+.ember h2 { margin-top: auto; font-size: 40px; color: #ffb54a; }
+.ember p { color: #e9d4b4; max-width: 30em; }
+.ember .go { background: #ffb54a; color: #1a1206; margin-top: 12px; }
+
+/* Live app tiles: the real demo, running small */
+.app { padding: 0; }
+.app .label { position: absolute; left: 0; right: 0; top: 0; padding: 12px 16px; background: linear-gradient(rgba(13, 18, 16, 0.95), transparent); }
+.app .stage { position: absolute; inset: 0; background: #121212 center top / cover no-repeat; }
+.app iframe { border: 0; width: 1280px; height: 800px; transform-origin: 0 0; pointer-events: none; }
+.app .cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 16px 14px; background: linear-gradient(transparent, rgba(13, 18, 16, 0.96) 55%); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.app .cap h2 { margin: 0; } .app .cap .go { margin: 0; flex: none; }
+
+/* Sudoku and path tiles */
+.sud { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; margin: 10px auto 0; height: calc(100% - 64px); aspect-ratio: 1; max-width: 100%; font-family: var(--mono); font-size: 11px; }
+.sud i { display: grid; place-items: center; background: var(--tile-2); font-style: normal; color: var(--dim); }
+.sud i.n { color: var(--lime); } .sud i.try { background: rgba(200, 227, 126, 0.3); } .sud i.undo { background: rgba(243, 182, 164, 0.3); }
+.path canvas { position: absolute; inset: 44px 14px 14px; width: calc(100% - 28px); height: calc(100% - 58px); border-radius: 8px; }
+.corner { position: absolute; right: 14px; bottom: 12px; z-index: 2; }
+
+/* Ask */
+.wall > .ask { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
+.wall > .ask.open { grid-row: span 3; }
+.ask form { display: flex; gap: 8px; align-items: center; }
+.ask input { flex: 1; min-width: 0; font: 800 clamp(20px, 2.4vw, 30px) var(--display); letter-spacing: -0.01em; background: transparent; border: 0; border-bottom: 2px solid rgba(26, 36, 8, 0.35); color: var(--lime-ink); padding: 4px 0; }
+.ask input::placeholder { color: rgba(26, 36, 8, 0.55); }
+.ask input:focus { outline: 0; border-bottom-color: var(--lime-ink); }
+.ask .send { cursor: pointer; border: 0; border-radius: 999px; background: var(--lime-ink); color: var(--lime); font-weight: 600; padding: 9px 18px; }
+.ask .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ask .chips button { cursor: pointer; border: 1.5px solid rgba(26, 36, 8, 0.4); background: transparent; color: var(--lime-ink); border-radius: 999px; padding: 3px 11px; font-size: 13.5px; }
+.ask .chips button:hover { background: rgba(26, 36, 8, 0.12); }
+.answer { margin-top: 14px; overflow: auto; flex: 1; min-height: 0; font-size: 16.5px; }
+.answer .q { font-weight: 600; opacity: 0.7; margin-bottom: 6px; }
+.answer p { color: var(--lime-ink); margin: 0 0 10px; } .answer ul { margin: 0 0 10px; padding-left: 20px; }
+.answer a { color: var(--lime-ink); }
+.ask .fine { font-size: 12px; opacity: 0.7; margin-top: 8px; }
+
+/* Small facts */
+.fav ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.fav li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.fav li span { color: var(--dim); font-size: 13px; white-space: nowrap; }
+.rec video, .rec img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; }
+.rec::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(13, 18, 16, 0.85), transparent 40%, rgba(13, 18, 16, 0.92)); z-index: 1; }
+
+/* Opened tile */
+.full { position: fixed; inset: 0; z-index: 30; background: rgba(5, 8, 7, 0.82); backdrop-filter: blur(5px); display: grid; padding: 16px; }
+.full[hidden] { display: none; }
+.full .box { display: flex; flex-direction: column; min-height: 0; max-width: 1400px; width: 100%; margin: 0 auto; background: var(--tile); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.full header { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.full header div { flex: 1; min-width: 0; } .full header b { font-family: var(--display); font-size: 20px; } .full header small { display: block; color: var(--dim); }
+.full header button { cursor: pointer; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--tile-2); color: var(--ink); font-size: 20px; }
+.full .view { flex: 1; min-height: 0; display: grid; background: #000; }
+.full iframe, .full video { width: 100%; height: 100%; border: 0; }
+.back { display: block; text-align: center; margin: 18px 0 6px; font-size: 14px; color: var(--dim); }
+
+@media (max-width: 1000px) { .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 140px; gap: 10px; }
+  .wall > .w2, .wall > .w3, .wall > .w4 { grid-column: span 2; }
+  .full { padding: 0; } .full .box { border-radius: 0; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .label em::before { animation: none; } button.t, a.t { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wall" id="wall">
+  <section class="t who w2 h2">
+    <div class="label"><span>Fort Worth, Texas</span></div>
+    <h1>Zachary<br>Beall</h1>
+    <p>Software engineer. I build chatbots and LLM features at Royal Caribbean; before that I was a data engineer at JP Morgan Chase. Everything on this page is something I made, and most of it is running right now.</p>
+    <nav><a href="../resume.pdf" target="_blank" rel="noopener">Resume</a><a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:zachbeall2017@gmail.com">zachbeall2017@gmail.com</a></nav>
+  </section>
+
+  <a class="t ember w2 h3" data-slug="last-ember" href="https://games.zacharybeall.com/last-ember/" target="_blank" rel="noopener">
+    <img src="../img/projects/last-ember.webp" alt="">
+    <canvas id="embers"></canvas>
+    <div class="label"><span>Game</span><em>live on my home lab</em></div>
+    <h2>Last Ember</h2>
+    <p>Couch co-op zombie defense. Open it on a TV, and every phone in the room becomes a controller.</p>
+    <span class="go">Play it now ↗</span>
+  </a>
+
+  <button class="t app w2 h2" data-slug="mani" data-frame="../demos/mani/" data-img="../img/projects/mani.webp">
+    <div class="stage"></div>
+    <div class="label"><span>App · budgeting</span><em>running</em></div>
+    <div class="cap"><h2>Mani</h2><span class="go">Use it</span></div>
+  </button>
+
+  <form class="t ask w4" id="ask">
+    <div style="display:contents" id="askform">
+      <div class="label" style="color:rgba(26,36,8,.7)"><span>Ask me anything</span></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input id="q" maxlength="600" placeholder="What do you do for work?" aria-label="Your question"><button class="send">Ask</button></div>
+      <div class="chips" id="chips"><button type="button">What can I try right here?</button><button type="button">What have you built with AI?</button><button type="button">What runs on your home lab?</button></div>
+    </div>
+    <div class="answer" id="answer" hidden></div>
+    <div class="fine" id="fine" hidden>An AI answering from my notes. It can be wrong; for anything that matters, email me.</div>
+  </form>
+
+  <button class="t path" data-slug="path-finder" data-frame="../demos/path-finder/">
+    <div class="label"><span>Path Finder</span><em>searching</em></div>
+    <canvas id="pathc"></canvas>
+  </button>
+  <button class="t" data-slug="sudoku" data-frame="../demos/sudoku/">
+    <div class="label"><span>Sudoku</span><em>solving</em></div>
+    <div class="sud" id="sud"></div>
+  </button>
+
+  <button class="t app w2 h2" data-slug="reel" data-frame="../demos/reel/" data-img="../img/projects/reel.webp">
+    <div class="stage"></div>
+    <div class="label"><span>App · what to watch</span><em>running</em></div>
+    <div class="cap"><h2>Reel</h2><span class="go">Use it</span></div>
+  </button>
+
+  <section class="t fav w2 h2">
+    <div class="label"><span>My tens</span></div>
+    <p>I rate everything I watch, read and hear out of 10. Only one thing per category gets a 10.</p>
+    <ol><li>RRR<span>movie</span></li><li>Hunter x Hunter<span>anime</span></li><li>The Three-Body Problem<span>books</span></li><li>Demon Hunter<span>band</span></li><li>The Saltwater Room<span>song</span></li></ol>
+  </section>
+
+  <button class="t rec w2" data-slug="tok-pisin" data-video="../vid/pe.mp4">
+    <img src="../img/projects/tok-pisin.webp" alt="">
+    <div class="label"><span>App · on Google Play</span></div>
+    <h2>Tok Pisin Dictionary</h2>
+    <p>Every word recorded in both languages.</p>
+  </button>
+  <button class="t rec w2" data-slug="ssbu" data-video="../vid/tracker_demo.mp4">
+    <img src="../img/projects/ssbu.webp" alt="">
+    <div class="label"><span>Earlier · computer vision</span></div>
+    <h2>SSBU tracker</h2>
+    <p>Follows the fighters in Smash Bros. footage.</p>
+  </button>
+  <section class="t w2" data-slug="freebie-finder">
+    <div class="label"><span>App · not public yet</span></div>
+    <h2>Freebie Finder</h2>
+    <p>Free local events and food specials, gathered overnight by a scheduled job.</p>
+  </section>
+</main>
+<a class="back" href="index.html">← All concepts</a>
+
+<div class="full" id="full" hidden>
+  <div class="box">
+    <header><div><b id="ftitle"></b><small id="fnote"></small></div><button id="fclose" aria-label="Close">×</button></header>
+    <div class="view" id="fview"></div>
+  </div>
+</div>
+
+<script src="../js/projects.js"></script>
+<script src="../js/site.js" data-base="../"></script>
+<script>
+(function () {
+  const { el, bySlug } = Site;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = innerWidth <= 640;
+
+  // ---- Opening a tile to full size ----
+  const full = document.getElementById("full"), fview = document.getElementById("fview");
+  let back = null;
+  function openTile(tile) {
+    const p = bySlug.get(tile.dataset.slug);
+    back = tile;
+    document.getElementById("ftitle").textContent = p.name;
+    document.getElementById("fnote").textContent = (p.demo && p.demo.note) || "";
+    const view = el(tile.dataset.frame ? "iframe" : "video");
+    view.src = tile.dataset.frame || tile.dataset.video;
+    if (tile.dataset.video) view.controls = view.autoplay = view.loop = view.muted = view.playsInline = true; else view.title = p.name + " demo";
+    fview.replaceChildren(view);
+    full.hidden = false;
+    document.getElementById("fclose").focus();
+  }
+  function closeTile() { if (full.hidden) return; full.hidden = true; fview.replaceChildren(); if (back) back.focus(); }
+  document.getElementById("fclose").addEventListener("click", closeTile);
+  full.addEventListener("click", (e) => { if (e.target === full) closeTile(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeTile(); });
+  for (const tile of document.querySelectorAll("button.t")) tile.addEventListener("click", () => openTile(tile));
+
+  // ---- Mani and Reel: the real apps, running small inside their tiles (a still picture on phones) ----
+  for (const tile of document.querySelectorAll(".app")) {
+    const stage = tile.querySelector(".stage");
+    stage.style.backgroundImage = `url(${tile.dataset.img})`;
+    if (small) continue;
+    const start = () => {
+      const frame = el("iframe");
+      frame.src = tile.dataset.frame; frame.tabIndex = -1; frame.setAttribute("aria-hidden", "true"); frame.loading = "lazy";
+      const fit = () => { frame.style.transform = `scale(${stage.clientWidth / 1280})`; };
+      new ResizeObserver(fit).observe(stage);
+      frame.addEventListener("load", () => { stage.style.backgroundImage = "none"; });
+      stage.append(frame); fit();
+    };
+    setTimeout(start, tile.dataset.slug === "mani" ? 600 : 1800); // one after the other, after the page has painted
+  }
+
+  // ---- Embers rising over the game ----
+  (function () {
+    const c = document.getElementById("embers"), ctx = c.getContext("2d");
+    let sparks = [];
+    const size = () => { c.width = c.clientWidth; c.height = c.clientHeight; };
+    size(); new ResizeObserver(size).observe(c);
+    const frame = () => {
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (sparks.length < 46) sparks.push({ x: c.width * (0.3 + Math.random() * 0.4), y: c.height * 0.62, vx: (Math.random() - 0.5) * 0.5, vy: -0.4 - Math.random() * 0.9, life: 1, r: 1 + Math.random() * 2.2 });
+      for (const s of sparks) {
+        s.x += s.vx + Math.sin(s.y / 18) * 0.25; s.y += s.vy; s.life -= 0.006;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillStyle = s.life > 0.6 ? "#ffd27a" : "#ff8a3c";
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+      }
+      sparks = sparks.filter((s) => s.life > 0 && s.y > 0);
+      if (!calm) requestAnimationFrame(frame);
+    };
+    frame();
+  })();
+
+  // ---- A sudoku solving itself, over and over ----
+  (function () {
+    const box = document.getElementById("sud"), cells = [];
+    for (let i = 0; i < 81; i++) cells.push(box.appendChild(el("i")));
+    const fits = (g, i, n) => {
+      const r = Math.floor(i / 9), c = i % 9, br = r - (r % 3), bc = c - (c % 3);
+      for (let k = 0; k < 9; k++) if (g[r * 9 + k] === n || g[k * 9 + c] === n || g[(br + Math.floor(k / 3)) * 9 + bc + (k % 3)] === n) return false;
+      return true;
+    };
+    function* solve(g, order) {
+      const i = g.indexOf(0);
+      if (i < 0) return true;
+      for (const n of order()) {
+        if (!fits(g, i, n)) continue;
+        g[i] = n; yield [i, "try"];
+        if (yield* solve(g, order)) return true;
+        g[i] = 0; yield [i, "undo"];
+      }
+      return false;
+    }
+    const shuffled = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+    let grid, given, run;
+    const fresh = () => {
+      const done = new Array(81).fill(0);
+      for (const _ of solve(done, shuffled)); // fill a whole board, then blank most of it
+      grid = done.map((n) => (Math.random() < 0.4 ? n : 0));
+      given = grid.map(Boolean);
+      run = solve(grid, () => [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    };
+    const paint = (at, kind) => cells.forEach((c, i) => { c.textContent = grid[i] || ""; c.className = (given[i] ? "" : "n") + (i === at ? " " + kind : ""); });
+    fresh(); paint();
+    if (calm) { for (const _ of run); paint(); return; }
+    let rest = 0;
+    setInterval(() => {
+      if (rest) { if (--rest === 0) fresh(); return; }
+      const step = run.next();
+      if (step.done) { paint(); rest = 25; } else paint(step.value[0], step.value[1]);
+    }, 70);
+  })();
+
+  // ---- A* search, over and over on new walls ----
+  (function () {
+    const c = document.getElementById("pathc"), ctx = c.getContext("2d");
+    const W = 26, H = 12;
+    let walls, open, closed, cost, from, path, rest = 0;
+    const s = 1 * W + 1, g = (H - 2) * W + W - 2;
+    const fresh = () => {
+      walls = new Uint8Array(W * H).map(() => (Math.random() < 0.27 ? 1 : 0));
+      walls[s] = walls[g] = 0;
+      open = new Set([s]); closed = new Set(); cost = new Map([[s, 0]]); from = new Map(); path = [];
+    };
+    const step = () => {
+      if (!open.size) return true;
+      let best = -1, score = Infinity;
+      for (const i of open) { const f = cost.get(i) + Math.abs((i % W) - (g % W)) + Math.abs(Math.floor(i / W) - Math.floor(g / W)); if (f < score) { score = f; best = i; } }
+      if (best === g) { for (let i = from.get(g); i !== undefined && i !== s; i = from.get(i)) path.push(i); return true; }
+      open.delete(best); closed.add(best);
+      const x = best % W, y = Math.floor(best / W);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, i = ny * W + nx;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || walls[i] || closed.has(i)) continue;
+        const cst = cost.get(best) + 1;
+        if (cost.has(i) && cost.get(i) <= cst) continue;
+        cost.set(i, cst); from.set(i, best); open.add(i);
+      }
+      return false;
+    };
+    const draw = () => {
+      c.width = c.clientWidth; c.height = c.clientHeight;
+      const cw = c.width / W, ch = c.height / H;
+      for (let i = 0; i < W * H; i++) {
+        ctx.fillStyle = walls[i] ? "#55655c" : path.includes(i) ? "#f6e58d" : i === s ? "#c8e37e" : i === g ? "#ff9a3c" : closed.has(i) ? "#2f5d50" : open.has(i) ? "#4f8f78" : "#1d2622";
+        ctx.fillRect((i % W) * cw + 0.5, Math.floor(i / W) * ch + 0.5, cw - 1, ch - 1);
+      }
+    };
+    fresh(); draw();
+    if (calm) { while (!step()); draw(); return; }
+    setInterval(() => {
+      if (rest) { if (--rest === 0) fresh(); draw(); return; }
+      if (step() || step()) rest = 30;
+      draw();
+    }, 60);
+  })();
+
+  // ---- Ask ----
+  const form = document.getElementById("ask"), q = document.getElementById("q"), answer = document.getElementById("answer");
+  async function send(text) {
+    if (!text.trim() || Site.isBusy()) return;
+    form.classList.add("open");
+    answer.hidden = false; document.getElementById("fine").hidden = false;
+    document.getElementById("chips").hidden = true;
+    const body = el("div", null, "…");
+    answer.replaceChildren(el("div", "q", text), body);
+    const light = (slugs) => document.querySelectorAll("[data-slug]").forEach((t) => t.classList.toggle("lit", slugs.includes(t.dataset.slug)));
+    const show = ({ text, slugs }) => { Site.render(body, text); light(slugs); };
+    const out = await Site.ask(text, show);
+    if (out.error) Site.render(body, out.error); else show(out);
+    document.getElementById("chips").hidden = false;
+  }
+  form.addEventListener("submit", (e) => { e.preventDefault(); const text = q.value; q.value = ""; send(text || q.placeholder); });
+  document.getElementById("chips").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") send(e.target.textContent); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+.dev.vars
+.wrangler/
+# Source files for the notes stay off GitHub; only knowledge.md is published.
+*.xlsx
+*:Zone.Identifier
