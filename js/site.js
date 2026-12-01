@@ -111,11 +111,13 @@ window.Site = (() => {
     busy = true;
     let raw = "", ok = false, problem = "";
     try {
-      const res = await fetch(API, {
+      const send = () => fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ sid, messages: history.concat({ role: "user", content: question }) }),
       });
+      // A connection that fails before any answer arrives (a dropped first connection, usually) gets one more try.
+      const res = await send().catch(() => new Promise((r) => setTimeout(r, 600)).then(send));
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error || "");
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -138,7 +140,8 @@ window.Site = (() => {
         }
       }
     } catch (err) {
-      problem = err.message || "";
+      // A failed connection is a TypeError with browser wording; show our own message for those.
+      problem = err instanceof TypeError ? "" : err.message || "";
     }
     busy = false;
     if (ok && raw && !problem) {
