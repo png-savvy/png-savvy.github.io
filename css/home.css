@@ -120,7 +120,7 @@ body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, 
 /* With a story: the picture whole at the top, the words under it on the page colour. */
 .poster.has-story { display: flex; flex-direction: column; background: #050706; overflow: auto; }
 .poster.has-story::before { display: none; }
-.poster.has-story img { flex: 1 1 0; min-height: 200px; width: 100%; object-fit: cover; object-position: 50% 42%; display: block; }
+.poster.has-story img { flex: 1 1 0; min-height: 200px; width: 100%; object-fit: cover; object-position: 50% 6%; display: block; }
 .poster.has-story .poster-in { flex: none; max-width: 780px; padding: 22px 32px 26px; }
 .poster.has-story .poster-in h2 { font-size: clamp(26px, 2.8vw, 36px); }
 .poster.has-story .poster-in > p:first-of-type { color: var(--bright); font-size: 1.08em; }

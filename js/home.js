@@ -30,6 +30,26 @@
 
   function banner() {}
 
+  // Says, once per project, that it runs on my home lab.
+  const toldLab = new Set();
+  function lab(list, plain) {
+    const fresh = list.filter((p) => p.lab && !toldLab.has(p.slug));
+    if (!fresh.length) return;
+    for (const p of fresh) toldLab.add(p.slug);
+    const names = fresh.map((p) => p.name), last = names.pop();
+    const who = names.length ? names.join(", ") + " and " + last : last;
+    const demo = !plain && fresh.length === 1 && fresh[0].demo && fresh[0].demo.src;
+    print("sys", demo ? "This is a demo with made-up data. I host my own copy of " + who + " on my home lab."
+      : "I host " + who + " on my home lab.");
+  }
+
+  /** After an AI answer: the assistant is asked to say this itself, so this only fills in when it didn't. */
+  function labAfter(reply) {
+    const named = projects.filter((p) => p.lab && (reply.slugs.includes(p.slug) || new RegExp("\\b" + p.name + "\\b").test(reply.text)));
+    if (/home ?lab/i.test(reply.text)) for (const p of named) toldLab.add(p.slug);
+    else lab(named, true);
+  }
+
   // ---- Opening things ----
   const screen = document.getElementById("screen");
   let clearing = 0;
@@ -58,7 +78,7 @@
     else if (view.tagName === "VIDEO") { view.addEventListener("loadeddata", ready, { once: true }); setTimeout(ready, 3000); }
     else requestAnimationFrame(() => requestAnimationFrame(ready));
     document.body.classList.add("split");
-    if (!quiet) print("sys", p.name + " is open" + (innerWidth > 900 ? " on the right" : "") + ".");
+    if (!quiet) { print("sys", p.name + " is open" + (innerWidth > 900 ? " on the right" : "") + "."); lab([p]); }
     suggest();
   }
   /** A recording with its story beside it: the video keeps its own shape and the notes take the rest of the pane. */
@@ -157,6 +177,7 @@
       }
       lines.append(box);
       print("sys", "Click a name, or type open <name>, to run it beside the chat.");
+      lab(projects.filter((p) => !p.hidden));
     },
     skills() {
       table([
@@ -178,6 +199,7 @@
         ["music", "Demon Hunter; favourite song is The Saltwater Room by Owl City"],
       ]);
       print("sys", "open last-ember to play, or ask me about any of these.");
+      lab([bySlug.get("last-ember")]);
       recent = ["last-ember", ...recent.filter((s) => s !== "last-ember")].slice(0, 3);
     },
     contact() {
@@ -192,7 +214,7 @@
     help() {
       table([["about me, projects, skills, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
     },
-    clear() { lines.replaceChildren(); close(); asked.clear(); recent = []; banner(); },
+    clear() { lines.replaceChildren(); close(); asked.clear(); recent = []; toldLab.clear(); banner(); },
     close() { if (opened) { print("sys", "Closed."); close(); } else print("sys", "Nothing is open."); },
     more() { more.hidden = !more.hidden; dots.setAttribute("aria-expanded", String(!more.hidden)); suggest(); down(); },
   };
@@ -260,7 +282,7 @@
       down();
     };
     const reply = await Site.ask(text, paint);
-    if (reply.error) { res.classList.add("err"); res.textContent = reply.error; } else paint({ ...reply, done: true });
+    if (reply.error) { res.classList.add("err"); res.textContent = reply.error; } else { paint({ ...reply, done: true }); labAfter(reply); }
     suggest(); down();
     input.focus();
   }

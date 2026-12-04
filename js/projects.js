@@ -1,5 +1,6 @@
 // Project cards shown on the site. The slug must match the [[slug]] tag in assistant/knowledge.md.
 //
+// lab:   true when I host it on my home lab; the chat says so the first time it comes up.
 // demo:  something a visitor can try without leaving the site. It opens in a window over the page.
 //          { src: "demos/mani/", note: "..." }            a page from the demos/ folder
 //          { video: "vid/pe.mp4", note: "..." }           a screen recording
@@ -15,7 +16,7 @@
 //         someone types open <name>. (Freebie Finder is left out altogether until it has something to show.)
 // Clicking a card opens its demo if it has one, else `play`, else `link`; with none of those it asks the chat.
 window.PROJECTS = [
-  { slug: "last-ember", name: "Last Ember", kind: "Game", img: "img/projects/last-ember.webp", hero: "img/projects/large/last-ember.webp",
+  { slug: "last-ember", lab: true, name: "Last Ember", kind: "Game", img: "img/projects/last-ember.webp", hero: "img/projects/large/last-ember.webp",
     blurb: "Couch co-op zombie defense where every phone in the room is a controller and a screen.",
     short: "co-op zombie defense, phones are the controllers",
     story: {
@@ -27,13 +28,13 @@ window.PROJECTS = [
     stack: "Node.js · Canvas · WebSockets",
     play: "https://games.zacharybeall.com/last-ember/", playLabel: "Play it now",
     link: "https://github.com/png-savvy/last-ember", linkLabel: "Code" },
-  { slug: "mani", label: "budget-app", name: "Mani", kind: "App", img: "img/projects/mani.webp", hero: "img/projects/large/mani.webp",
+  { slug: "mani", lab: true, label: "budget-app", name: "Mani", kind: "App", img: "img/projects/mani.webp", hero: "img/projects/large/mani.webp",
     blurb: "Self-hosted zero-based budgeting that imports your bank transactions by itself. Named after the Tok Pisin word for money.",
     short: "zero-based budgeting with bank import",
     stack: "TypeScript · React · SQLite · Docker",
     demo: { src: "demos/mani/", note: "The real app with a made-up budget. Nothing is saved; close and reopen to start over. Try Review, then Import on an account." },
     link: "https://github.com/png-savvy/mani", linkLabel: "Code" },
-  { slug: "reel", name: "Reel", kind: "App", img: "img/projects/reel.webp", hero: "img/projects/large/reel.webp",
+  { slug: "reel", lab: true, name: "Reel", kind: "App", img: "img/projects/reel.webp", hero: "img/projects/large/reel.webp",
     blurb: "Set a quality bar once and only see movies and shows that clear it, ranked by your taste.",
     short: "movie and TV picks that clear your quality bar",
     stack: "Node.js · React · SQLite · Local-first",

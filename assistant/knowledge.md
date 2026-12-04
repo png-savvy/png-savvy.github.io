@@ -378,5 +378,5 @@ Games I want:
 - The quick replies (about me, projects, skills, fun, contact) are answered by the page itself, instantly and without AI. Anything else you type goes to the assistant.
 - The assistant uses Claude Haiku, a small fast model, and is only given the notes I wrote. It's told to say so when the notes don't cover something, not to guess.
 - When an answer is about a project, that project opens in a pane beside the chat. The pane can be dragged wider or narrower, and the resume opens there too.
-- The Last Ember picture was made by staging a late-night fight in the game's own engine, so everything in it is real in-game art.
+- The Last Ember picture is drawn with the game's own art code for its default look, Charcoal and ember: the same zombies, survivors, walls, flames and blood the game draws, arranged into one big night scene around the campfire.
 - How the Mani and Reel demos work: the apps normally need a server and a database. For the demos, their real server code is bundled into the page and runs in the browser, with SQLite compiled to WebAssembly as an in-memory database, so the budget maths and the recommendation scoring are the real thing. Only the parts that need the outside world are replaced: the bank connection in Mani is a pretend bank, and Reel's catalog is made up.
