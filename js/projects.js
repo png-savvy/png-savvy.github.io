@@ -30,7 +30,7 @@ window.PROJECTS = [
     link: "https://github.com/png-savvy/last-ember", linkLabel: "Code" },
   { slug: "mani", lab: true, label: "budget-app", name: "Mani", kind: "App", img: "img/projects/mani.webp", hero: "img/projects/large/mani.webp",
     blurb: "Self-hosted zero-based budgeting that imports your bank transactions by itself. Named after the Tok Pisin word for money.",
-    short: "zero-based budgeting with bank import",
+    short: "zero-based budgeting with auto bank import",
     stack: "TypeScript · React · SQLite · Docker",
     demo: { src: "demos/mani/", note: "The real app with a made-up budget. Nothing is saved; close and reopen to start over. Try Review, then Import on an account." },
     link: "https://github.com/png-savvy/mani", linkLabel: "Code" },

@@ -156,6 +156,7 @@ export async function handleChat(request, env, knowledge, clientIp, ctx) {
         // Keep a record of what was asked, and flag it when the notes had no answer. This runs after the reply
         // has gone out, so a slow or failed log never holds a visitor up.
         const reply = message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+        if (body.own === true) return;                       // Zach's own browser: answered, but kept out of the log
         const logging = logQuestion(env, {
           sid: body.sid,
           turn: (messages.length + 1) / 2,

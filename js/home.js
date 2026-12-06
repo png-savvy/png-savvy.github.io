@@ -159,12 +159,12 @@
   const commands = {
     me() {
       table([
-        ["name", "Zachary Beall (Zach is fine)"],
+        ["name", "Zachary Beall"],
         ["now", "Royal Caribbean Group, Software Developer: sole engineer for the guest webchat, with LLM chatbots handling about 250K conversations a month (2024 to present)"],
         ["before", "JPMorgan Chase, Data Engineer: Hadoop, Spark, Hive, Kafka, a lot of SQL (2021 to 2024)"],
         ["school", "Dallas Baptist University, B.S. Mathematics and Computer Science, 2021"],
         ["from", "Grew up in New Ireland, Papua New Guinea; in Dallas-Fort Worth since college"],
-        ["goal", "Use AI to solve problems and automate as much as possible"],
+        ["goal", "Build real products that solve problems, with room to be creative"],
       ]);
     },
     projects() {
@@ -192,11 +192,11 @@
     fun() {
       table([
         ["games", "I made one: Last Ember, couch co-op zombie defense where phones are the controllers"],
-        ["tabletop", "Root, Space Base, Dominion, Spirit Island, The Quest for El Dorado, Castles of Burgundy"],
-        ["film", "RRR is my only 10. Then Shutter Island, Dune, Parasite, Fantastic Mr. Fox"],
-        ["anime", "Hunter x Hunter (10), Fullmetal Alchemist: Brotherhood, Death Note"],
-        ["books", "The Three-Body Problem (10), Never Split the Difference"],
-        ["music", "Demon Hunter; favourite song is The Saltwater Room by Owl City"],
+        ["sports", "Racket sports most of all, lately a lot of pickleball. Basketball and volleyball too"],
+        ["board games", "Root is my favorite: every faction plays differently, and each one you add changes the whole game. Then Space Base, Dominion, Spirit Island, The Quest for El Dorado, Castles of Burgundy"],
+        ["film", "RRR is my favorite: it goes bonkers around the second scene and doesn't let up for three hours. Then Shutter Island, Dune, Parasite, Fantastic Mr. Fox"],
+        ["anime", "Hunter x Hunter is my favorite: strong characters, and a main character trying to find his dad and follow in his footsteps. Then Fullmetal Alchemist: Brotherhood, Death Note"],
+        ["books", "The Three-Body Problem is my favorite: almost every chapter brings an idea I'd never heard of. Then Never Split the Difference"],
       ]);
       print("sys", "open last-ember to play, or ask me about any of these.");
       lab([bySlug.get("last-ember")]);
@@ -309,6 +309,7 @@
   let from = "direct";
   try { if (document.referrer) from = new URL(document.referrer).hostname; } catch {}
   Site.track("visit", from + (location.hash ? " " + location.hash : ""));
+  if (Site.ownNote) print("sys", Site.ownNote);
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
     if (!a) return;
