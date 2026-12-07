@@ -72,6 +72,10 @@
       view.prepend(picture);
       const blurb = view.querySelector(".poster-in p");
       blurb.after(...p.story.lines.map((line) => el("p", "why", line)));
+      if (p.clip) {                                    // a recording of it being played
+        const v = el("video"); v.src = Site.url(p.clip.src); v.muted = v.defaultMuted = v.loop = v.autoplay = v.playsInline = true; v.controls = false; v.disablePictureInPicture = true; v.setAttribute("muted", ""); v.addEventListener("volumechange", () => { v.muted = true; }); v.preload = "metadata";
+        view.querySelector(".poster-in").append(el("p", "shots-h", p.clip.title), v);
+      }
       if (p.shots) {                                   // real screenshots, under everything else
         const strip = el("div", "shots");
         for (const [src, caption] of p.shots.list) { const f = el("figure"), im = el("img"); im.src = Site.url(src); im.alt = caption; im.loading = "lazy"; f.append(im, el("figcaption", null, caption)); strip.append(f); }

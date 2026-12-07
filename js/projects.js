@@ -27,7 +27,8 @@ window.PROJECTS = [
       ],
     },
     playNote: "Opens in its own tab. Play solo on one phone or laptop, or share the code so friends can join.",
-    shots: { title: "The real game, in four of its ten graphics styles:", list: [
+    clip: { src: "vid/last-ember.mp4", title: "A real night in the game: night 15, four survivors played by bots." },
+    shots: { title: "It comes in ten graphics styles. Four of them:", list: [
       ["img/projects/last-ember/charcoal.webp", "Charcoal and ember"], ["img/projects/last-ember/glass.webp", "Stained glass"],
       ["img/projects/last-ember/stitch.webp", "Cross-stitch sampler"], ["img/projects/last-ember/swirl.webp", "Swirling night"] ] },
     stack: "Node.js · Canvas · WebSockets",
