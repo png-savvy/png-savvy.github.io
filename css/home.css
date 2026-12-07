@@ -31,6 +31,7 @@ h1 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 27px; let
 .tag { margin: 0 0 4px; color: var(--ink); font-size: 16px; line-height: 1.55; max-width: 60ch; text-wrap: pretty; }
 .tag b { color: var(--bright); font-weight: 500; }
 .shots-h { margin: 22px 0 8px !important; color: var(--dim); font-size: 0.93em; }
+.poster.has-story .poster-in video { pointer-events: none; display: block; flex: none; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .shots figure { margin: 0; min-width: 0; } .poster.has-story .shots img { flex: none; min-height: 0; display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; object-position: center; border-radius: 6px; }
 .shots figcaption { color: var(--dim); font-size: 12.5px; margin-top: 4px; }
@@ -126,6 +127,7 @@ body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, 
 .poster.has-story { display: flex; flex-direction: column; background: #050706; overflow: auto; }
 .poster.has-story::before { display: none; }
 .poster.has-story img { flex: 1 1 0; min-height: 200px; width: 100%; object-fit: cover; object-position: 50% 6%; display: block; }
+@media (min-width: 1100px) and (min-height: 700px) { .poster.has-story > img { min-height: 52vh; } }
 .poster.has-story .poster-in { flex: none; max-width: 780px; padding: 22px 32px 26px; }
 .poster.has-story .poster-in h2 { font-size: clamp(26px, 2.8vw, 36px); }
 .poster.has-story .poster-in > p:first-of-type { color: var(--bright); font-size: 1.08em; }
