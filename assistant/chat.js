@@ -3,7 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { MARK, logQuestion } from "./track.js";
 
-const MAX_TURNS = 24; // messages in one conversation (user + assistant)
+const MAX_TURNS = 48; // messages in one conversation (user + assistant)
 const MAX_USER_CHARS = 600;
 const MAX_ASSISTANT_CHARS = 6000;
 const PER_MINUTE = 8;
@@ -156,6 +156,7 @@ export async function handleChat(request, env, knowledge, clientIp, ctx) {
         // Keep a record of what was asked, and flag it when the notes had no answer. This runs after the reply
         // has gone out, so a slow or failed log never holds a visitor up.
         const reply = message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+        if (body.own === true) return;                       // Zach's own browser: answered, but kept out of the log
         const logging = logQuestion(env, {
           sid: body.sid,
           turn: (messages.length + 1) / 2,

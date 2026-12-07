@@ -41,6 +41,7 @@
 
 ## Royal Caribbean Group, Software Developer (January 2024 to present)
 - I'm the sole engineer for Royal Caribbean Group's guest webchat, which runs on the LivePerson platform. It handles about 250,000 conversations a month across three cruise brands (Royal Caribbean, Celebrity Cruises and Silversea) and supports about 1,000 live agents.
+- How the chatbots work: most of what I build are LivePerson chatbots with scripted flows. When a guest asks something the flows don't cover, a RAG service on the backend writes the fallback answer. So the bots are scripted where the path is predictable and LLM-backed where it isn't.
 - I build and maintain more than 20 production chatbots, including LLM-powered FAQ bots. They route guests across more than 70 agent queues and handle over 40% of conversations without a live agent.
 - I built a React agent-assist widget that sits inside the agent workspace and is available to all of the roughly 1,000 agents. It shows guest details and their past and future bookings in the middle of a chat.
 - I added LLM-powered tools to that widget: conversation summaries that pull out the booking ID, ship, guest intent, sentiment and urgency; message rewriting (simplify, clarify, rephrase) in a chosen tone; and two-way translation.
@@ -51,7 +52,9 @@
 ## JPMorgan Chase, Data Engineer (August 2021 to January 2024)
 - I built ETL pipelines with Hadoop, Hive, Spark and Kafka that produced data models used by business teams.
 - I used SQL regularly to implement intricate business logic across many data models.
-- I tuned query performance and contributed to migrating data pipelines to AWS.
+- I played a role in migrating some production data pipelines from on-prem to AWS: moving SQL tables and the ETL jobs that fill them.
+- I tuned query performance.
+- I did production support for the pipelines on a scheduled rotation.
 
 ## Dallas Baptist University, Systems Administrator (May 2019 to May 2020)
 - While I was a student there, I automated administrative tasks with PowerShell scripts and REST APIs, and provided technical support to staff and students.
@@ -193,9 +196,10 @@ The projects in this section are not featured on the site. Never bring them up y
 
 - Root is my favourite board game because it's the most dynamic one I know. It's an extremely asymmetric area-control game, and the best part is experimenting with different combinations of factions and discovering how they interact: every faction you add can completely change how the others play.
 - Root is also a political game, which keeps it playable for me. I play board games more than most people I know, so in a low-interaction game I tend to win without much competition. In Root even a first-time player has a chance, because people may underestimate them or go after whoever is scoring fastest, and they can sneak in a win at the very end. I hope that keeps it playable forever.
-- RRR is the movie that got me into Bollywood movies. I'd seen a few before, but nothing hit like this one. About the second scene is absolutely bonkers, like nothing I'd ever seen, and it doesn't let up for the whole three hours. I may be hyping it up too much, but for me nothing compares.
+- RRR is the movie that got me into Bollywood movies. I'd seen a few before, but nothing hit like this one. About the second scene is absolutely bonkers, like nothing I'd ever seen, and it doesn't let up for the whole three hours. I may be hyping it up too much, but for me nothing compares. I was in awe 10 minutes into my first viewing. This type of movie isn't for everyone.
+- Fantastic Mr. Fox is a close second among movies: it's just hilarious.
 - Hunter x Hunter: the characters are really strong and interesting, and I like the story of the main character trying to find his dad and follow in his footsteps. I'm interested to see where it goes.
-- The Three-Body Problem is the most interesting piece of science fiction I've come across in any medium. It felt like every chapter, sometimes several times in one chapter, brought a completely new idea I'd never heard of that was a cool concept and fit the universe it built.
+- The Three-Body Problem is the most interesting piece of science fiction I've come across in any medium. It felt like every chapter, sometimes several times in one chapter, brought a completely new idea I'd never heard of that was a cool concept and fit the universe it built. I'd never read sci-fi with such creative and, to me, novel ideas. Overall it was mind-blowing.
 
 # My ratings (movies, shows, anime, books, music, board games)
 
@@ -370,12 +374,20 @@ Games I want:
 - Zoo Vadis (a Knizia negotiation game for 3 to 7 players)
 
 # About this website
+
+## This site's assistant [[assistant]]
+- The chat on this site is itself one of my projects. Its page explains how it works: what happens when you ask something, what keeps the answers honest, and how I find out what it couldn't answer.
+- Stack: the Claude API (Claude Haiku), a Cloudflare Worker, a Cloudflare D1 database, and plain JavaScript on the page. Code: https://github.com/png-savvy/png-savvy.github.io/tree/main/assistant
+- Every question it can't answer from my notes is flagged and saved, and I get a phone alert, so I know what to add. Questions are saved without IP addresses or cookies.
+- It's the closest thing on this site to my day job: a grounded LLM chatbot with guardrails, logging and a feedback loop.
+
+## The rest of the site
 - The chat on this site is an AI that answers as me from notes I wrote. It runs on Claude. It only knows what's in those notes, so it can be wrong or out of date; for anything that matters, email me.
-- The homepage is deliberately minimal: a small chat block with one terminal-green accent, six quick replies (about me, projects, skills, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
+- The homepage is deliberately minimal: a small chat block with one terminal-green accent, quick replies (about me, work, projects, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
 - The site itself is a static page on GitHub Pages. The chat is a small Cloudflare Worker that sends the question and my notes to Claude and streams the answer back.
 - How I built it: with Claude Code, the same way I build my other side projects. I set the direction and reviewed everything; the agent wrote the code.
 - The design took several rounds. I looked at about fifty other developers' personal sites, then tried a dozen working prototypes of my own (a magazine layout, a desktop with windows, a full terminal, a messenger-style chat and others) before settling on this one: a minimal page that leans into the chat, with the classic terminal green (#33FF33) as its only accent.
-- The quick replies (about me, projects, skills, fun, contact) are answered by the page itself, instantly and without AI. Anything else you type goes to the assistant.
+- The quick replies (about me, work, projects, fun, contact) are answered by the page itself, instantly and without AI. Anything else you type goes to the assistant.
 - The assistant uses Claude Haiku, a small fast model, and is only given the notes I wrote. It's told to say so when the notes don't cover something, not to guess.
 - When an answer is about a project, that project opens in a pane beside the chat. The pane can be dragged wider or narrower, and the resume opens there too.
 - The Last Ember picture is drawn with the game's own art code for its default look, Charcoal and ember: the same zombies, survivors, walls, flames and blood the game draws, arranged into one big night scene around the campfire.

@@ -171,3 +171,18 @@ test("the daily summary counts the day and stays quiet when nothing happened", a
   assert.match(text, /Opened: mani 4, reel 3/);
   assert.match(text, /- Do you like jazz\?/);
 });
+
+test("a question from Zach's own browser is answered but not saved", async () => {
+  const chat = async (body, DB) => {
+    const res = await handleChat(
+      new Request("http://x/api/chat", { method: "POST", headers: { "content-type": "application/json", origin: "https://png-savvy.github.io" }, body: JSON.stringify(body) }),
+      { ...env, DB }, "notes", "9.9.9." + Math.floor(Math.random() * 250),
+    );
+    return res.text();
+  };
+  const mine = fakeDb(), theirs = fakeDb();
+  assert.match(await chat({ sid: "abc123xyz", own: true, ...ask("What games have you made?") }, mine), /"done"/);
+  assert.match(await chat({ sid: "abc123xyz", ...ask("What games have you made?") }, theirs), /"done"/);
+  assert.equal(mine.writes.length, 0);
+  assert.equal(theirs.writes.length, 1);
+});

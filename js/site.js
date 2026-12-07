@@ -10,8 +10,21 @@ window.Site = (() => {
   // A random id for this page load, so the log can tell one visit's actions and questions from another's.
   // It is not stored anywhere on the visitor's device and is new every time the page loads.
   const sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
+  // My own browsers stay out of the visitor log. Opening the site once with ?me=1 marks this browser as mine
+  // (?me=0 undoes it); after that nothing it does is counted and its questions are not saved.
+  let own = false, ownNote = "";
+  try {
+    const mark = new URLSearchParams(location.search).get("me");
+    if (mark !== null) {
+      if (mark === "0") localStorage.removeItem("own"); else localStorage.setItem("own", "1");
+      ownNote = mark === "0" ? "This browser counts as a visitor again." : "This browser is marked as yours: its visits and questions are no longer logged.";
+      window.history.replaceState(null, "", location.pathname + location.hash);
+    }
+    own = localStorage.getItem("own") === "1";
+  } catch {}
   /** Tells the log what a visitor did: track("open", "reel"). Never holds anything they typed. Failing is fine. */
   function track(name, detail) {
+    if (own) return;
     try { navigator.sendBeacon(API.replace(/chat$/, "event"), JSON.stringify({ sid, name, detail: String(detail || "").slice(0, 80) })); } catch {}
   }
   const projects = window.PROJECTS;
@@ -107,14 +120,14 @@ window.Site = (() => {
   async function ask(question, onUpdate = () => {}) {
     question = question.trim();
     if (!question || busy) return { error: "" };
-    if (history.length >= 23) return { error: "We've covered a lot. Reload the page to start over, or email me at " + EMAIL + "." };
+    if (history.length >= 47) return { error: "We've covered a lot. Reload the page to start over, or email me at " + EMAIL + "." };
     busy = true;
     let raw = "", ok = false, problem = "";
     try {
       const send = () => fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sid, messages: history.concat({ role: "user", content: question }) }),
+        body: JSON.stringify({ sid, own: own || undefined, messages: history.concat({ role: "user", content: question }) }),
       });
       // A connection that fails before any answer arrives (a dropped first connection, usually) gets one more try.
       const res = await send().catch(() => new Promise((r) => setTimeout(r, 600)).then(send));
@@ -172,13 +185,13 @@ window.Site = (() => {
     if (picture) poster.style.backgroundImage = `url(${url(picture)})`;
     const box = el("div", "poster-in");
     box.append(el("small", null, p.kind), el("h2", null, p.name), el("p", null, p.blurb));
-    if (t.kind === "link") { const a = el("a", "poster-go", t.label + " ↗"); a.href = t.src; a.target = "_blank"; a.rel = "noopener"; box.append(a); box.append(el("em", null, "It's a live multiplayer game, so it opens in its own tab.")); }
+    if (t.kind === "link") { const a = el("a", "poster-go", t.label + " ↗"); a.href = t.src; a.target = "_blank"; a.rel = "noopener"; box.append(a); box.append(el("em", null, p.playNote || "It opens in its own tab.")); }
     else if (p.link) { const a = el("a", "poster-go", (p.linkLabel || "Open") + " ↗"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; box.append(a); }
     else box.append(el("em", null, "Not public yet. Ask me about it."));
     poster.append(box);
     return poster;
   }
-  const verb = (p) => ({ frame: "Try it", video: "Watch", link: "Play", none: "About" })[target(p).kind];
+  const verb = (p) => p.verb || ({ frame: "Try it", video: "Watch", link: "Play", none: "About" })[target(p).kind];
 
-  return { projects, bySlug, el, url, render, ask, target, view, verb, track, EMAIL, isBusy: () => busy };
+  return { projects, bySlug, el, url, render, ask, target, view, verb, track, ownNote, EMAIL, isBusy: () => busy };
 })();

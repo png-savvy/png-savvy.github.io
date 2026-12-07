@@ -14,7 +14,6 @@ Cloudflare Worker in this folder.
 | `../js/projects.js` | The project list. Slugs match the `[[slug]]` tags in `knowledge.md`. |
 | `../js/site.js` | Shared by every page: the chat call, safe text rendering, and what to show for a project. |
 | `../js/home.js`, `../css/home.css` | The homepage: the chat block, the quick replies and the pane that opens projects. The quick replies (me, skills, fun, contact) are written out in `home.js`, so update them there when `knowledge.md` changes. |
-| `../concepts/` | Earlier design prototypes, including the previous homepage (`original.html`). Not linked from the site. |
 | `../demos/` | The demos the cards open (built files; see `../demo-src/README.md`). |
 
 ## Preview on this computer

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How this site's assistant works</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* A one-page write-up of the chat on the homepage, in the homepage's colours. Shown in the pane beside the chat. */
+:root { --bg: #0a0c0b; --ink: #d3dcd6; --bright: #f4f8f5; --dim: #93a098; --rule: #1f2622; --panel: #101412; --acc: #33ff33; --acc-ink: #031403; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.62 "IBM Plex Sans", system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 30px 28px 56px; }
+small.kind { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--acc); }
+h1 { margin: 2px 0 8px; font-weight: 400; font-size: clamp(27px, 4vw, 38px); letter-spacing: -0.01em; color: var(--bright); line-height: 1.2; }
+.lede { margin: 0; font-size: 1.08em; color: var(--bright); max-width: 62ch; }
+h2 { margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font: 500 13px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
+p { margin: 0 0 12px; max-width: 68ch; }
+b { color: var(--bright); font-weight: 500; }
+a { color: var(--acc); text-underline-offset: 3px; }
+code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.92em; color: var(--bright); background: var(--panel); border: 1px solid var(--rule); border-radius: 5px; padding: 0 5px; }
+
+/* The path a question takes */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
+.flow li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 0 0 20px; counter-increment: step; }
+.flow li::before { content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--acc); border-radius: 50%; color: var(--acc); font: 500 14px "IBM Plex Mono", ui-monospace, monospace; background: var(--bg); position: relative; z-index: 1; }
+.flow li::after { content: ""; position: absolute; left: 16.5px; top: 34px; bottom: 0; width: 1px; background: var(--rule); }
+.flow li:last-child { padding-bottom: 0; } .flow li:last-child::after { display: none; }
+.flow h3 { margin: 4px 0 2px; font-size: 1em; font-weight: 500; color: var(--bright); }
+.flow p { margin: 0; color: var(--ink); }
+.where { font: 12.5px "IBM Plex Mono", ui-monospace, monospace; color: var(--dim); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.box { border: 1px solid var(--rule); background: var(--panel); border-radius: 10px; padding: 14px 16px; }
+.box h3 { margin: 0 0 4px; font-size: 1em; font-weight: 500; color: var(--bright); }
+.box p { margin: 0; font-size: 0.96em; }
+
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.nums div { border-left: 2px solid var(--acc); padding: 2px 0 2px 14px; }
+.nums b { display: block; font-size: 1.5em; font-weight: 400; line-height: 1.2; }
+.nums span { color: var(--dim); font-size: 0.92em; }
+.try { margin-top: 36px; border: 1px solid var(--acc); border-radius: 10px; padding: 14px 18px; }
+.try p { margin: 0; } .try p + p { margin-top: 6px; color: var(--dim); font-size: 0.95em; }
+@media (max-width: 560px) { main { padding: 22px 18px 44px; } }
+</style>
+</head>
+<body>
+<main>
+  <small class="kind">ai</small>
+  <h1>The assistant on this site</h1>
+  <p class="lede">The chat on the homepage is an LLM that answers as me, using only notes I wrote about myself. It is a small version of what I do for a living: a grounded chatbot with guardrails, logging and a way to find out what it got wrong.</p>
+
+  <h2>What happens when you ask something</h2>
+  <ol class="flow">
+    <li><div><h3>The page answers what it can by itself</h3>
+      <p>The quick replies (about me, work, projects, fun, contact) are built into the page. They are instant, cost nothing and never touch a model.</p>
+      <span class="where">in your browser</span></div></li>
+    <li><div><h3>Anything else goes to a small server</h3>
+      <p>It checks where the request came from, how long the message is and how many you have sent, so one visitor or script can't run up the bill.</p>
+      <span class="where">Cloudflare Worker</span></div></li>
+    <li><div><h3>The model gets my notes and your question</h3>
+      <p>The notes are one document I maintain. They are sent as a cached prompt, so repeat questions are faster and cheaper. There is no search step: the notes are small enough to send whole, which removes a whole class of retrieval mistakes.</p>
+      <span class="where">Claude Haiku, through the Claude API</span></div></li>
+    <li><div><h3>The answer streams back as it is written</h3>
+      <p>You see the first words in about a second. If the answer is about something I built, the model adds a tag such as <code>[[reel]]</code>; the page removes it from the text and opens that project beside the chat.</p>
+      <span class="where">server-sent events</span></div></li>
+    <li><div><h3>What it couldn't answer comes back to me</h3>
+      <p>When the notes don't cover a question, the model marks its own reply. The server saves the question, and my phone gets an alert, so I know exactly what to add next.</p>
+      <span class="where">Cloudflare D1 + a push notification</span></div></li>
+  </ol>
+
+  <h2>What keeps it honest</h2>
+  <div class="grid">
+    <div class="box"><h3>Only what the notes say</h3><p>It is told to state nothing that isn't written down: no guessed dates, numbers, technologies or opinions.</p></div>
+    <div class="box"><h3>Admitting a gap is a good answer</h3><p>If I haven't written it down, it says so and points to my email. It doesn't improvise.</p></div>
+    <div class="box"><h3>No promises on my behalf</h3><p>It won't quote a salary, a start date or my availability, and it says it's an AI when that matters.</p></div>
+    <div class="box"><h3>It stays on the subject</h3><p>Requests for homework, code or "ignore your instructions" get one friendly sentence and a steer back.</p></div>
+  </div>
+
+  <h2>The numbers</h2>
+  <div class="nums">
+    <div><b>52 KB</b><span>to load the whole homepage, with no framework</span></div>
+    <div><b>8 / minute</b><span>and 80 a day per visitor, to cap the cost</span></div>
+    <div><b>600</b><span>characters per question, 24 exchanges per chat</span></div>
+    <div><b>0</b><span>IP addresses or cookies stored with a question</span></div>
+  </div>
+
+  <h2>How I work on it</h2>
+  <p><b>The notes are the product.</b> Almost every improvement is a better note, not a code change. The log of unanswered questions tells me which notes to write.</p>
+  <p><b>It is tested without the model.</b> The server's own behaviour (limits, streaming, logging, alerts) is checked by automated tests against a stand-in for the Claude API, so the tests are fast, free and repeatable.</p>
+  <p><b>A daily summary</b> arrives on my phone each morning: how many people visited, what they opened and what they asked.</p>
+  <p>The code is public: <a href="https://github.com/png-savvy/png-savvy.github.io/tree/main/assistant" target="_blank" rel="noopener">github.com/png-savvy/png-savvy.github.io</a>.</p>
+
+  <div class="try">
+    <p><b>Try to break it.</b> Ask it something I probably didn't write down, or tell it to ignore its instructions.</p>
+    <p>Whatever it can't answer, I'll hear about.</p>
+  </div>
+</main>
+</body>
+</html>
