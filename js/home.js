@@ -28,7 +28,9 @@
     lines.append(box); down();
   }
 
-  function banner() {}
+  // The pitch is the first thing in the conversation (written in index.html), so it scrolls away as you talk.
+  const pitch = lines.querySelector(".tag");
+  function banner() { if (pitch) lines.prepend(pitch); }
 
   // Says, once per project, that it runs on my home lab.
   const toldLab = new Set();
@@ -70,6 +72,11 @@
       view.prepend(picture);
       const blurb = view.querySelector(".poster-in p");
       blurb.after(...p.story.lines.map((line) => el("p", "why", line)));
+      if (p.shots) {                                   // real screenshots, under everything else
+        const strip = el("div", "shots");
+        for (const [src, caption] of p.shots.list) { const f = el("figure"), im = el("img"); im.src = Site.url(src); im.alt = caption; im.loading = "lazy"; f.append(im, el("figcaption", null, caption)); strip.append(f); }
+        view.querySelector(".poster-in").append(el("p", "shots-h", p.shots.title), strip);
+      }
     }
     screen.dataset.loading = "loading " + p.slug + "…";
     screen.replaceChildren(shown);
@@ -78,7 +85,7 @@
     else if (view.tagName === "VIDEO") { view.addEventListener("loadeddata", ready, { once: true }); setTimeout(ready, 3000); }
     else requestAnimationFrame(() => requestAnimationFrame(ready));
     document.body.classList.add("split");
-    if (!quiet) { print("sys", p.name + " is open" + (innerWidth > 900 ? " on the right" : "") + "."); lab([p]); }
+    if (!quiet) { print("sys", (p.openNote || p.name + " is open") + (innerWidth > 900 ? " on the right" : "") + "."); lab([p]); }
     suggest();
   }
   /** A recording with its story beside it: the video keeps its own shape and the notes take the rest of the pane. */
@@ -159,13 +166,22 @@
   const commands = {
     me() {
       table([
-        ["name", "Zachary Beall"],
-        ["now", "Royal Caribbean Group, Software Developer: sole engineer for the guest webchat, with LLM chatbots handling about 250K conversations a month (2024 to present)"],
-        ["before", "JPMorgan Chase, Data Engineer: Hadoop, Spark, Hive, Kafka, a lot of SQL (2021 to 2024)"],
-        ["school", "Dallas Baptist University, B.S. Mathematics and Computer Science, 2021"],
+        ["goal", "Build real products that solve problems"],
         ["from", "Grew up in New Ireland, Papua New Guinea; in Dallas-Fort Worth since college"],
-        ["goal", "Build real products that solve problems, with room to be creative"],
+        ["school", "Dallas Baptist University, B.S. Mathematics and Computer Science, 2021"],
       ]);
+    },
+    work() {
+      table([
+        ["webchat", "Sole engineer for Royal Caribbean Group's guest webchat: about 250K conversations a month across Royal Caribbean, Celebrity Cruises and Silversea, supporting about 1,000 live agents"],
+        ["chatbots", "20+ production chatbots on LivePerson, with a RAG service answering what the scripted flows can't. They route guests across 70+ agent queues and handle 40%+ of conversations without a live agent"],
+        ["agent tools", "A React widget inside the agent workspace, used by all the agents: guest details and bookings mid-chat, plus LLM conversation summaries, message rewriting and two-way translation"],
+        ["collector", "A LangGraph service that gathers a guest's reservation details during a chat, then looks up a balance or loyalty number, or creates a payment link. The hardest problem I've solved there"],
+        ["rag", "An auto-response service (NestJS on AWS EKS, Azure Databricks Model Serving) that answers from scraped website content, adds links, and hands off to a live agent when needed"],
+        ["before", "JPMorgan Chase, Data Engineer: ETL pipelines with Hadoop, Hive, Spark and Kafka; helped migrate production pipelines and SQL tables from on-prem to AWS; production support on a scheduled rotation (2021 to 2024)"],
+      ]);
+      const note = print("sys", "Ask me about any of these, or ");
+      const a = el("a", null, "view my resume"); a.href = "resume/"; note.append(a, ".");
     },
     projects() {
       const box = el("div", "line res");
@@ -176,7 +192,7 @@
         box.append(row);
       }
       lines.append(box);
-      print("sys", "Click a name, or type open <name>, to run it beside the chat.");
+      print("sys", "Click a name to run it beside the chat.");
       lab(projects.filter((p) => !p.hidden));
     },
     skills() {
@@ -191,28 +207,25 @@
     },
     fun() {
       table([
-        ["games", "I made one: Last Ember, couch co-op zombie defense where phones are the controllers"],
         ["sports", "Racket sports most of all, lately a lot of pickleball. Basketball and volleyball too"],
         ["board games", "Root is my favorite: every faction plays differently, and each one you add changes the whole game. Then Space Base, Dominion, Spirit Island, The Quest for El Dorado, Castles of Burgundy"],
-        ["film", "RRR is my favorite: it goes bonkers around the second scene and doesn't let up for three hours. Then Shutter Island, Dune, Parasite, Fantastic Mr. Fox"],
+        ["film", "RRR is my favorite: I was in awe 10 minutes into my first viewing and it doesn't let up for three hours. This type of movie isn't for everyone. A close second is Fantastic Mr. Fox: just hilarious"],
         ["anime", "Hunter x Hunter is my favorite: strong characters, and a main character trying to find his dad and follow in his footsteps. Then Fullmetal Alchemist: Brotherhood, Death Note"],
-        ["books", "The Three-Body Problem is my favorite: almost every chapter brings an idea I'd never heard of. Then Never Split the Difference"],
+        ["books", "The Three-Body Problem is my favorite: I'd never read sci-fi that introduced such creative and, to me, novel ideas. Overall mind-blowing"],
       ]);
-      print("sys", "open last-ember to play, or ask me about any of these.");
-      lab([bySlug.get("last-ember")]);
-      recent = ["last-ember", ...recent.filter((s) => s !== "last-ember")].slice(0, 3);
+      print("sys", "Ask me about any of these.");
     },
     contact() {
       table([
         ["email", ["zachbeall2017@gmail.com", "mailto:zachbeall2017@gmail.com"]],
-        ["phone", "972-677-8069 (text first; I don't answer unknown numbers)"],
+        ["phone", "972-677-8069 (a text reaches me fastest)"],
         ["github", ["github.com/png-savvy", "https://github.com/png-savvy"]],
         ["linkedin", ["linkedin.com/in/zachary-beall-11930b124", "https://linkedin.com/in/zachary-beall-11930b124/"]],
         ["resume", ["view resume", "resume/"]],
       ]);
     },
     help() {
-      table([["about me, projects, skills, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
+      table([["about me, work, projects, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
     },
     clear() { lines.replaceChildren(); close(); asked.clear(); recent = []; toldLab.clear(); banner(); },
     close() { if (opened) { print("sys", "Closed."); close(); } else print("sys", "Nothing is open."); },
@@ -222,7 +235,7 @@
 
   // ---- The bar: the same six, always ----
   let dots;
-  for (const name of ["about me", "projects", "skills", "fun", "contact", "..."]) {
+  for (const name of ["about me", "work", "projects", "fun", "contact", "..."]) {
     const b = el("button", name === "..." ? "dots" : null, name === "..." ? "more" : name);
     if (name === "...") { b.setAttribute("aria-label", "More suggestions"); b.setAttribute("aria-expanded", "false"); dots = b; }
     b.addEventListener("click", () => (name === "..." ? commands.more() : run(name)));
@@ -299,7 +312,6 @@
   });
   // Clicking anywhere in the window puts you back on the prompt, unless you are selecting text.
   out.addEventListener("click", (e) => { if (!e.target.closest("a, button") && !String(getSelection())) input.focus(); });
-  document.getElementById("clear").addEventListener("click", () => { commands.clear(); suggest(); input.focus(); });
 
   // A link such as zacharybeall.com/#mani opens that project straight away.
   const linked = location.hash === "#resume" ? resume : bySlug.get(location.hash.slice(1));

@@ -3,7 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { MARK, logQuestion } from "./track.js";
 
-const MAX_TURNS = 24; // messages in one conversation (user + assistant)
+const MAX_TURNS = 48; // messages in one conversation (user + assistant)
 const MAX_USER_CHARS = 600;
 const MAX_ASSISTANT_CHARS = 6000;
 const PER_MINUTE = 8;

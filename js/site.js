@@ -120,7 +120,7 @@ window.Site = (() => {
   async function ask(question, onUpdate = () => {}) {
     question = question.trim();
     if (!question || busy) return { error: "" };
-    if (history.length >= 23) return { error: "We've covered a lot. Reload the page to start over, or email me at " + EMAIL + "." };
+    if (history.length >= 47) return { error: "We've covered a lot. Reload the page to start over, or email me at " + EMAIL + "." };
     busy = true;
     let raw = "", ok = false, problem = "";
     try {
@@ -185,13 +185,13 @@ window.Site = (() => {
     if (picture) poster.style.backgroundImage = `url(${url(picture)})`;
     const box = el("div", "poster-in");
     box.append(el("small", null, p.kind), el("h2", null, p.name), el("p", null, p.blurb));
-    if (t.kind === "link") { const a = el("a", "poster-go", t.label + " ↗"); a.href = t.src; a.target = "_blank"; a.rel = "noopener"; box.append(a); box.append(el("em", null, "It's a live multiplayer game, so it opens in its own tab.")); }
+    if (t.kind === "link") { const a = el("a", "poster-go", t.label + " ↗"); a.href = t.src; a.target = "_blank"; a.rel = "noopener"; box.append(a); box.append(el("em", null, p.playNote || "It opens in its own tab.")); }
     else if (p.link) { const a = el("a", "poster-go", (p.linkLabel || "Open") + " ↗"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; box.append(a); }
     else box.append(el("em", null, "Not public yet. Ask me about it."));
     poster.append(box);
     return poster;
   }
-  const verb = (p) => ({ frame: "Try it", video: "Watch", link: "Play", none: "About" })[target(p).kind];
+  const verb = (p) => p.verb || ({ frame: "Try it", video: "Watch", link: "Play", none: "About" })[target(p).kind];
 
   return { projects, bySlug, el, url, render, ask, target, view, verb, track, ownNote, EMAIL, isBusy: () => busy };
 })();

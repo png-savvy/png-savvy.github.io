@@ -9,29 +9,29 @@
 <style>
 /* The resume as a page, in the site's colours. The words are kept the same as Resume.docx / resume.pdf: when one
    changes, change the other. Dark by default; the Light button and printing both switch to black on white. */
-:root { --bg: #0a0c0b; --ink: #bcc8c0; --bright: #eef4f0; --dim: #7d8a82; --rule: #1f2622; --acc: #33ff33; --acc-ink: #031403; }
+:root { --bg: #0a0c0b; --ink: #d6dfd9; --bright: #f4f8f5; --dim: #98a59d; --rule: #1f2622; --acc: #33ff33; --acc-ink: #031403; }
 :root.light { --bg: #ffffff; --ink: #2a2f2c; --bright: #0c0f0d; --dim: #5d6761; --rule: #d9dedb; --acc: #0b6b0b; --acc-ink: #ffffff; }
 * { box-sizing: border-box; }
 html { color-scheme: dark; } html.light { color-scheme: light; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.65 "IBM Plex Sans", system-ui, sans-serif; }
 a { color: inherit; text-decoration-color: var(--dim); text-underline-offset: 3px; }
 a:hover { color: var(--acc); }
 .bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; background: linear-gradient(var(--bg) 70%, transparent); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
 .bar a, .bar button { font: inherit; cursor: pointer; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 5px 14px; text-decoration: none; }
 .bar a { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 .bar a:hover { color: var(--acc-ink); filter: brightness(1.1); } .bar button:hover { color: var(--bright); border-color: var(--dim); }
-main { max-width: 800px; margin: 0 auto; padding: 4px 32px 56px; }
+main { max-width: 780px; margin: 0 auto; padding: 4px 32px 64px; }
 h1 { margin: 0; font-weight: 500; font-size: 34px; letter-spacing: -0.01em; color: var(--bright); }
-.reach { margin: 6px 0 0; color: var(--dim); font-size: 14px; }
+.reach { margin: 6px 0 0; color: var(--dim); font-size: 15px; }
 .reach span { white-space: nowrap; } .reach span + span::before { content: "|"; margin: 0 9px; color: var(--rule); }
-.summary { margin: 18px 0 0; }
-h2 { margin: 30px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font: 500 13px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
-.job { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 16px 0 6px; }
+.summary { margin: 20px 0 0; color: var(--bright); font-size: 1.04em; }
+h2 { margin: 38px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font: 500 13px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
+.job { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 22px 0 8px; }
 h2 + .job { margin-top: 0; }
-.job b { font-weight: 600; color: var(--bright); }
+.job b { font-weight: 600; color: var(--bright); font-size: 1.05em; }
 .job span { flex: none; color: var(--dim); font: 13px "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; }
-ul { margin: 0; padding-left: 18px; } li { margin: 0 0 5px; } li::marker { color: var(--dim); }
-.skills { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; }
+ul { margin: 0; padding-left: 20px; } li { margin: 0 0 9px; padding-left: 2px; } li::marker { color: var(--dim); }
+.skills { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 9px 20px; }
 .skills dt { color: var(--bright); font-weight: 500; } .skills dd { margin: 0; }
 p { margin: 0; }
 @media (max-width: 560px) { main { padding: 4px 18px 40px; } .job { flex-direction: column; gap: 0; } .skills { grid-template-columns: 1fr; gap: 0; } .skills dd { margin-bottom: 8px; } }
@@ -58,8 +58,8 @@ p { margin: 0; }
   </ul>
   <div class="job"><b>Data Engineer, JPMorgan Chase</b><span>Aug 2021 – Jan 2024</span></div>
   <ul>
-    <li>Built ETL pipelines with Hadoop, Hive, Spark and Kafka that produced data models used by business teams</li>
-    <li>Tuned query performance and contributed to migrating data pipelines to AWS</li>
+    <li>Built and tuned ETL pipelines with Hadoop, Hive, Spark and Kafka that produced data models for business teams</li>
+    <li>Helped migrate production pipelines and SQL tables from on-prem to AWS; on the production support rotation</li>
   </ul>
   <div class="job"><b>Systems Administrator, Dallas Baptist University</b><span>May 2019 – May 2020</span></div>
   <ul>

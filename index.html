@@ -11,8 +11,8 @@
     </script>
 
     <meta charset="utf-8">
-    <title>Zachary Beall</title>
-    <meta name="description" content="Zachary Beall, software engineer. Ask about my work, or open the things I've built and use them right here.">
+    <title>Zachary Beall · Software engineer, chatbots and RAG</title>
+    <meta name="description" content="Zachary Beall, software engineer. Sole engineer for Royal Caribbean Group's guest webchat: 20+ LivePerson chatbots backed by a RAG service, about 250K conversations a month. Try what I've built, or ask my AI stand-in about my work.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Where the chat lives. Empty = this same site (local preview). After deploying the
          worker, put its address here, e.g. https://talk-to-zach.YOUR-NAME.workers.dev/api/chat -->
@@ -27,18 +27,18 @@
   <div class="block">
     <nav class="side" aria-label="Links">
       <a href="resume/" target="_blank" rel="noopener" id="resume">Resume</a>
+      <a href="mailto:zachbeall2017@gmail.com">Email</a>
       <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
       <a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a>
     </nav>
     <section class="term">
       <header>
-        <div><h1>Hi, I'm Zachary</h1><p class="tag">Software engineer. Ask me something, or open what I've built.</p></div>
-        <button class="pill" id="clear">New chat</button>
+        <div><h1>Hi, I'm Zachary Beall</h1></div>
       </header>
-      <div class="out" id="out"><div id="lines" aria-live="polite"></div></div>
+      <div class="out" id="out"><div id="lines" aria-live="polite"><p class="line tag">I build customer-service chatbots and the LLM services behind them. <b>Sole engineer for Royal Caribbean Group's guest webchat</b>: 20+ production chatbots on LivePerson, backed by a RAG service that answers what the scripted flows can't. About 250K conversations a month. Before that, a data engineer at <b>JPMorgan Chase</b>.</p></div></div>
       <form class="prompt" id="form">
         <span class="ps"></span>
-        <input id="in" maxlength="600" autocomplete="off" spellcheck="false" placeholder="Ask me something…" aria-label="Ask a question or type a command">
+        <input id="in" maxlength="600" autocomplete="off" spellcheck="false" placeholder="Ask about my work, or anything else…" aria-label="Ask a question or type a command">
         <button aria-label="Send">⏎</button>
       </form>
       <div class="more" id="more" hidden></div>
