@@ -58,6 +58,7 @@
   function open(p, quiet) {
     if (opened === p.slug) { if (!quiet) print("sys", p.name + " is already open."); return; }
     clearTimeout(clearing);
+    if (opened === SHOW) backTo = showAt;
     opened = p.slug;
     Site.track("open", p.slug);
     document.getElementById("sname").textContent = (p === resume ? "~/" : "~/projects/") + tag(p);
@@ -109,8 +110,71 @@
     box.append(media, notes);
     return box;
   }
-  function close() {
+  // ---- The showcase: the featured projects, one per screen, to scroll through ----
+  // On a wide screen it is what the pane shows before anything is opened, so the first thing a visitor sees is the
+  // work itself. Opening a project replaces it; closing that project comes back to the same place.
+  const SHOW = "showcase";
+  let showAt = 0, backTo = null;
+  function showcase(start) {
+    clearTimeout(clearing);
+    const list = projects.filter((p) => !p.hidden && p.tour !== false);
+    const box = el("div", "showcase"), roll = el("div", "show"), dots = el("nav", "show-dots");
+    roll.tabIndex = 0; roll.setAttribute("aria-label", "Featured projects. Scroll or use the arrow keys.");
+    dots.setAttribute("aria-label", "Jump to a project");
+    const pad = (n) => String(n).padStart(2, "0");
+    const panels = list.map((p, i) => {
+      const panel = el("section"), media = el("div", "show-media"), words = el("div", "show-words");
+      let shot;
+      if (p.clip) {            // a silent recording plays while its panel is on screen
+        shot = el("video"); shot.muted = shot.defaultMuted = shot.loop = shot.playsInline = true; shot.setAttribute("muted", "");
+        shot.disablePictureInPicture = true; shot.preload = "none"; shot.poster = Site.url(p.hero || p.img); shot.dataset.src = Site.url(p.clip.src);
+      } else { shot = el("img"); shot.src = Site.url(p.hero || p.img); shot.alt = p.name; if (i) shot.loading = "lazy"; }
+      media.append(shot);
+      const go = el("button", "poster-go", Site.verb(p).replace(/^Try it$/, "Try") + " " + (p.card || p.name) + " →");
+      go.type = "button";
+      go.addEventListener("click", () => run("open " + tag(p)));
+      media.addEventListener("click", () => run("open " + tag(p)));
+      const foot = el("div", "show-foot");
+      foot.append(go, el("span", null, pad(i + 1) + " / " + pad(list.length) + (i < list.length - 1 ? "  ·  scroll ↓" : "")));
+      words.append(el("small", null, p.kind.toLowerCase()), el("h2", null, p.name), el("p", null, p.blurb), foot);
+      panel.append(media, words);
+      const dot = el("button"); dot.type = "button"; dot.title = p.name; dot.setAttribute("aria-label", p.name);
+      dot.addEventListener("click", () => panel.scrollIntoView({ behavior: "smooth", block: "start" }));
+      dots.append(dot);
+      return panel;
+    });
+    roll.append(...panels);
+    box.append(roll, dots);
+    // Whichever panel fills the view is the current one: its dot lights up and its recording plays.
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const i = panels.indexOf(e.target), v = e.target.querySelector("video");
+        if (e.isIntersecting) { showAt = i; [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i)); }
+        if (v) { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }
+      }
+    }, { root: roll, threshold: 0.6 });
+    panels.forEach((x) => seen.observe(x));
+    roll.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      panels[Math.max(0, Math.min(panels.length - 1, showAt + step))].scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    opened = SHOW; backTo = null;
+    document.getElementById("sname").textContent = "~/projects";
+    document.getElementById("snote").textContent = "Scroll through what I've built. Each one opens right here.";
+    screen.dataset.loading = "";
+    screen.replaceChildren(box);
+    showAt = Math.max(0, Math.min(panels.length - 1, start || 0));
+    if (showAt) panels[showAt].scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("ready")));
+    document.body.classList.add("split");
+    suggest();
+  }
+  function close(all) {
     if (!opened) return;
+    if (opened !== SHOW && backTo != null && all !== true && innerWidth > 900) { showcase(backTo); return; }
+    backTo = null;
     opened = null;
     document.body.classList.remove("split");
     // Leave what was open in place while the pane slides away, then let it go.
@@ -229,9 +293,9 @@
       ]);
     },
     help() {
-      table([["about me, work, projects, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["anything else", "a question for my AI stand-in"]]);
+      table([["about me, work, projects, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["Tab", "finish what you started typing; press again for the next match"], ["anything else", "a question for my AI stand-in"]]);
     },
-    clear() { lines.replaceChildren(); close(); asked.clear(); recent = []; toldLab.clear(); banner(); },
+    clear() { lines.replaceChildren(); close(true); asked.clear(); recent = []; toldLab.clear(); banner(); },
     close() { if (opened) { print("sys", "Closed."); close(); } else print("sys", "Nothing is open."); },
     more() { more.hidden = !more.hidden; dots.setAttribute("aria-expanded", String(!more.hidden)); suggest(); down(); },
   };
@@ -258,7 +322,7 @@
     const add = (text, isCommand) => { if (text && list.length < 5 && !asked.has(text) && !list.some((s) => s[0] === text)) list.push([text, isCommand]); };
     for (const slug of recent) if (slug !== opened) add("open " + tag(bySlug.get(slug)), true);
     for (const slug of opened ? [opened, ...recent] : recent) add(follow[slug]);
-    if (!recent.length && !opened) add("open budget-app", true);
+    if (!recent.length && (!opened || opened === SHOW)) add("open budget-app", true);
     for (const text of general) add(text);
     more.replaceChildren(...list.map(([text, isCommand]) => {
       const b = el("button", isCommand ? "run" : null, text);
@@ -309,7 +373,42 @@
     // Up and down walk back through what you typed, like a shell.
     if (e.key === "ArrowUp" && at > 0) { e.preventDefault(); input.value = past[--at]; }
     else if (e.key === "ArrowDown" && at < past.length) { e.preventDefault(); input.value = past[++at] || ""; }
+    else if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) complete(e);
+    if (e.key !== "Tab" && e.key !== "Shift") tabbing = null;
   });
+
+  // Tab finishes what you started typing, like a shell: a command, "open <project>", or one of the suggested questions.
+  // Tab again moves to the next match (Shift+Tab goes back). With nothing typed, or nothing that matches, Tab is left
+  // alone so it still moves to the next button for keyboard users.
+  let tabbing = null;
+  function choices(typed) {
+    const low = typed.toLowerCase();
+    const opening = /^(open|run|play|watch|try|start|cd)\s+(.*)$/i.exec(typed);
+    if (opening) {
+      const rest = opening[2].toLowerCase(), verb = opening[1] + " ";
+      const names = [];
+      for (const p of projects) for (const n of [tag(p), p.slug, p.name, ...(p.aliases || [])]) {
+        if (n.toLowerCase().startsWith(rest)) { names.push(verb + (n === p.name || (p.aliases || []).includes(n) ? n.toLowerCase() : n)); break; }
+      }
+      return names;
+    }
+    const all = ["about me", "work", "projects", "fun", "contact", "resume", "help", "skills", "clear", "close",
+      ...projects.filter((p) => !p.hidden).map((p) => "open " + tag(p)), ...general, ...Object.values(follow)];
+    return [...new Set(all)].filter((c) => c.startsWith(low) && c !== low);
+  }
+  function complete(e) {
+    if (!tabbing) {
+      const typed = input.value;
+      if (!typed.trim() || input.selectionStart !== typed.length) return;
+      const list = choices(typed.replace(/^\s+/, ""));
+      if (!list.length) return;
+      tabbing = { list, at: -1 };
+    }
+    e.preventDefault();
+    const { list } = tabbing;
+    tabbing.at = tabbing.at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (tabbing.at + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+    input.value = list[tabbing.at];
+  }
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
     else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== input && !/^(INPUT|TEXTAREA|BUTTON|A)$/.test(document.activeElement.tagName)) input.focus();
@@ -320,6 +419,15 @@
   // A link such as zacharybeall.com/#mani opens that project straight away.
   const linked = location.hash === "#resume" ? resume : bySlug.get(location.hash.slice(1));
   if (linked) { recent = linked === resume ? [] : [linked.slug]; open(linked, true); }
+  // Scrolling down with nothing open brings up the showcase (wide screens only). If the conversation itself still
+  // has room to scroll, the wheel does that first.
+  const cue = document.getElementById("cue");
+  addEventListener("wheel", (e) => {
+    if (opened || e.deltaY <= 8 || e.ctrlKey || innerWidth < 1100) return;
+    if (e.target.closest && e.target.closest("#out") && out.scrollTop + out.clientHeight < out.scrollHeight - 2) return;
+    showcase(showAt);
+  }, { passive: true });
+  if (cue) cue.addEventListener("click", () => { if (!opened) showcase(showAt); });
 
   // For the log: that someone came and from where, and which links out they follow. Nothing they type is sent here.
   let from = "direct";
@@ -330,7 +438,12 @@
     const a = e.target.closest("a[href]");
     if (!a) return;
     const href = a.getAttribute("href");
-    if (href.startsWith("mailto:")) Site.track("link", "email");
+    if (href.startsWith("mailto:")) {
+      Site.track("link", "email");
+      // A mailto link does nothing on a computer with no mail app, so the click always answers on the page too.
+      const said = (ok) => { print("sys", (ok ? "Copied " + Site.EMAIL + " to your clipboard." : "My email is " + Site.EMAIL + ".") + " Your mail app opens too, if you have one set up."); down(); };
+      try { navigator.clipboard.writeText(Site.EMAIL).then(() => said(true), () => said(false)); } catch { said(false); }
+    }
     else if (/^https?:/.test(href)) Site.track("link", href.replace(/^https?:\/\/(www\.)?/, ""));
   });
 

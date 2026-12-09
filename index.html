@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-207878185-2"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'UA-207878185-2');
-    </script>
-
     <meta charset="utf-8">
     <title>Zachary Beall · Software engineer, chatbots and RAG</title>
     <meta name="description" content="Zachary Beall, software engineer. Sole engineer for Royal Caribbean Group's guest webchat: 20+ LivePerson chatbots backed by a RAG service, about 250K conversations a month. Try what I've built, or ask my AI stand-in about my work.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://zacharybeall.com/">
+    <meta name="theme-color" content="#0a0c0b">
+    <!-- What a pasted link shows in LinkedIn, Slack, iMessage and the like. -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zacharybeall.com/">
+    <meta property="og:title" content="Zachary Beall · Software engineer, chatbots and RAG">
+    <meta property="og:description" content="Sole engineer for Royal Caribbean Group's guest webchat: 20+ chatbots backed by a RAG service, about 250K conversations a month. Ask my AI stand-in anything, or try what I've built.">
+    <meta property="og:image" content="https://zacharybeall.com/img/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Where the chat lives. Empty = this same site (local preview). After deploying the
          worker, put its address here, e.g. https://talk-to-zach.YOUR-NAME.workers.dev/api/chat -->
     <meta name="chat-api" content="https://talk-to-zach.pngsavvy.workers.dev/api/chat">
@@ -25,15 +28,14 @@
   <body>
 <main class="shell">
   <div class="block">
-    <nav class="side" aria-label="Links">
-      <a href="resume/" target="_blank" rel="noopener" id="resume">Resume</a>
-      <a href="mailto:zachbeall2017@gmail.com">Email</a>
-      <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a>
-    </nav>
     <section class="term">
       <header>
-        <div><h1>Hi, I'm Zachary Beall</h1></div>
+        <h1>Hi, I'm Zachary Beall</h1>
+        <nav class="side" aria-label="Links">
+          <a href="resume/" target="_blank" rel="noopener" id="resume">Resume</a>
+          <a href="https://github.com/png-savvy" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/zachary-beall-11930b124/" target="_blank" rel="noopener">LinkedIn</a>
+        </nav>
       </header>
       <div class="out" id="out"><div id="lines" aria-live="polite"><p class="line tag">I build customer-service chatbots and the LLM services behind them. <b>Sole engineer for Royal Caribbean Group's guest webchat</b>: 20+ production chatbots on LivePerson, backed by a RAG service that answers what the scripted flows can't. About 250K conversations a month. Before that, a data engineer at <b>JPMorgan Chase</b>.</p></div></div>
       <form class="prompt" id="form">
@@ -47,6 +49,7 @@
     </section>
   </div>
 </main>
+<button class="cue" id="cue" type="button">scroll <span>↓</span> to see what I've built</button>
 <div class="grip" id="grip" role="separator" aria-orientation="vertical" aria-label="Resize the project pane" tabindex="0" title="Drag to resize. Double-click to reset."></div>
 <section class="stage" aria-label="Open project">
   <div class="pane">

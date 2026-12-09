@@ -139,9 +139,14 @@ Code: https://github.com/png-savvy/reel
 - Try it on this site: the demo is the real app running in the browser. Its catalog is made up (invented titles, directors and scores), because the real app builds its catalog on your own computer from IMDb's datasets, which can't be republished on a public website.
 - Stack: Node.js, React, Vite, SQLite, Docker.
 
+## Geocentric Solar System [[solar-system]]
+- An interactive browser model of the solar system. Switch between Sun-centred and Earth-centred to watch the looping paths the planets trace from our point of view, change the speed, and zoom between the inner planets and the giants.
+- Why I made it: motion is relative to the observer, and every observer we have is on Earth, so you could argue geocentrism is true from where we stand. I thought that was funny, so I drew it.
+- It runs on this site as it is; it's a single web page drawn on a canvas.
+
 # Only when asked
 
-The projects in this section are not featured on the site. Never bring them up yourself: leave them out of lists of my projects, out of answers about what I've built or what a visitor can try, and out of suggestions. Talk about one only when the visitor names it or asks about exactly that kind of thing (for example "have you done any computer vision?", "did you build a sudoku solver?", "anything with astronomy?", "what did you build when you were starting out?"). Then answer normally, and for the ones with a tag, use the tag so it opens beside the chat.
+The projects in this section are not featured on the site. Never bring them up yourself: leave them out of lists of my projects, out of answers about what I've built or what a visitor can try, and out of suggestions. Talk about one only when the visitor names it or asks about exactly that kind of thing (for example "have you done any computer vision?", "did you build a sudoku solver?", "what did you build when you were starting out?"). Then answer normally, and for the ones with a tag, use the tag so it opens beside the chat.
 
 ## Freebie Finder
 - Not on the site yet: there is no demo and no public link. For a walkthrough, email me.
@@ -155,14 +160,9 @@ The projects in this section are not featured on the site. Never bring them up y
 - Supports SD Turbo, SDXL, SD 3.5, FLUX, Sana, PixArt and others, plus LoRAs and custom checkpoints. I got it running on an AMD GPU under WSL2 through DirectML.
 - Stack: Python, FastAPI, diffusers.
 
-## Geocentric Solar System [[solar-system]]
-- An interactive browser model of the solar system. Switch between Sun-centred and Earth-centred to watch the looping paths the planets trace from our point of view, change the speed, and zoom between the inner planets and the giants.
-- Why I made it: motion is relative to the observer, and every observer we have is on Earth, so you could argue geocentrism is true from where we stand. I thought that was funny, so I drew it.
-- It runs on this site as it is; it's a single web page drawn on a canvas.
-
 ## Earlier projects
-- Path Finder [[path-finder]]: a visual A* search pathfinding app in Python. There's a playable JavaScript version on this site: draw walls, drag the start and the goal, and watch it search. Code: https://github.com/png-savvy/Path-Finder-A-Star-Search-Algorithm
-- Sudoku Solver [[sudoku]]: a visual sudoku solver in Python that works by backtracking. There's a playable JavaScript version on this site: solve the puzzle yourself or watch it solve itself. Code: https://github.com/png-savvy/sudoku-solver
+- Path Finder [[path-finder]]: a visual A* search pathfinding app in Python. There's a playable JavaScript version on this site: draw walls, drag the start and the goal, and watch it search. How A* works: it keeps a list of squares it could look at next and always picks the one with the lowest total of steps taken so far plus an estimate of the steps left (grid distance to the goal, which never overestimates), so it finds a shortest path while looking at far fewer squares than searching in every direction. Code: https://github.com/png-savvy/Path-Finder-A-Star-Search-Algorithm
+- Sudoku Solver [[sudoku]]: a visual sudoku solver in Python that works by backtracking. There's a playable JavaScript version on this site: solve the puzzle yourself or watch it solve itself. How it works: a depth-first backtracking search. It takes the first empty square, tries 1 to 9, keeps the first number that doesn't repeat in its row, column or 3x3 box, and moves on; when a square has no number that fits, it goes back and changes the previous one. Code: https://github.com/png-savvy/sudoku-solver
 - SSBU Image Recognition [[ssbu]]: image recognition that tracks what's happening in Super Smash Bros. Ultimate footage. I built tools to collect training data with OpenCV and controller-reading hardware (NintendoSpy), then trained cascade classifiers on it. There's a recording of it on this site. Code: https://github.com/png-savvy/ssbu_image_recognition
 
 # More projects
@@ -382,6 +382,7 @@ Games I want:
 - It's the closest thing on this site to my day job: a grounded LLM chatbot with guardrails, logging and a feedback loop.
 
 ## The rest of the site
+- On a wide screen, scrolling down on the home page while nothing is open brings up a showcase on the right: the featured projects one per screen, scrolled through in order (Last Ember first), each with a button that opens the real thing in the same place. Closing a project goes back to the showcase.
 - The chat on this site is an AI that answers as me from notes I wrote. It runs on Claude. It only knows what's in those notes, so it can be wrong or out of date; for anything that matters, email me.
 - The homepage is deliberately minimal: a small chat block with one terminal-green accent, quick replies (about me, work, projects, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
 - The site itself is a static page on GitHub Pages. The chat is a small Cloudflare Worker that sends the question and my notes to Claude and streams the answer back.

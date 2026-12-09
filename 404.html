@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Not found · Zachary Beall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Shown by GitHub Pages for any address that doesn't exist. Same colours as the home page. */
+html, body { height: 100%; }
+body { margin: 0; display: grid; place-items: center; background: #0a0c0b; color: #bcc8c0; font: 16px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+main { border-left: 2px solid #33ff33; padding: 6px 24px; margin: 24px; max-width: 460px; }
+p { margin: 0 0 10px; }
+.cmd { font-family: "IBM Plex Mono", ui-monospace, monospace; color: #eef4f0; font-size: 14px; }
+.cmd::before { content: "› "; color: #33ff33; }
+.err { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; color: #8d9a92; }
+h1 { margin: 14px 0 6px; font-weight: 500; font-size: 24px; color: #eef4f0; }
+a { display: inline-block; margin-top: 8px; padding: 7px 16px; border-radius: 999px; background: #33ff33; color: #031403; text-decoration: none; font: 500 14px "IBM Plex Mono", ui-monospace, monospace; }
+a:hover, a:focus-visible { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<main>
+  <p class="cmd" id="cmd">open this-page</p>
+  <p class="err">No such page.</p>
+  <h1>That page isn't here.</h1>
+  <p>It may have moved, or it was one of the older pages I took down.</p>
+  <a href="/">Back to the home page</a>
+</main>
+<script>
+// Show the address they asked for, like a mistyped command.
+document.getElementById("cmd").textContent = "open " + location.pathname.slice(0, 60);
+</script>
+</body>
+</html>
