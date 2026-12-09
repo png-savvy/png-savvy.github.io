@@ -8,6 +8,7 @@
 // hero:  a full-resolution picture, for places that show the project large. `img` is the small one for cards.
 // link:  where the code or the store page is.
 // aliases: other names the chat might use for it. A project's name or alias in a chat reply becomes a link that opens it.
+// tour: false leaves it out of the scroll-through showcase (it stays in the projects list).
 // short: a few words for the projects list, where the full blurb would not fit on a line.
 // label: the short name shown in the projects list and typed after "open", when the slug alone doesn't say what it is.
 // story: the story behind a project. Beside a phone-shaped recording it fills the space next to the video; on a
@@ -21,8 +22,8 @@ window.PROJECTS = [
     short: "co-op zombie defense, phones are the controllers",
     story: {
       lines: [
-        "I love couch co-op, and I wanted game night to start in seconds: no console to set up, no controllers to hand around, nothing to install.",
-        "Jackbox Games showed how well it works when the phone in everyone's pocket is the controller. I thought I could make that even more seamless: open a link, type a code, and you're in the fight.",
+        "I love couch co-op, and I wanted to streamline setup to the max.",
+        "Jackbox Games showed how well it works when the phone in everyone's pocket is the controller. Why not skip installing a game too? Just open a link, type a code, and you're ready to go.",
         "You don't need a group to try it. It plays solo on a single phone, or on a laptop with keyboard and mouse, and friends can join later with the code.",
       ],
     },
@@ -82,7 +83,7 @@ window.PROJECTS = [
     stack: "Python · OpenCV",
     demo: { video: "vid/tracker_demo.mp4", note: "A recording of the tracker following a match." },
     link: "https://github.com/png-savvy/ssbu_image_recognition", linkLabel: "Code" },
-  { slug: "solar-system", hidden: true, name: "Geocentric Solar System", aliases: ["Solar System"], kind: "Toy", img: "img/projects/large/solar-system.webp", hero: "img/projects/large/solar-system.webp",
+  { slug: "solar-system", tour: false, short: "the solar system drawn around the Earth", name: "Geocentric Solar System", aliases: ["Solar System"], kind: "Toy", img: "img/projects/large/solar-system.webp", hero: "img/projects/large/solar-system.webp",
     blurb: "The solar system drawn with the Earth at the centre, so the planets trace the loops we see from here.",
     stack: "JavaScript · Canvas",
     demo: { src: "demos/solar-system/", note: "Switch between Sun-centred and Earth-centred, and change the speed to watch the loops form." } },

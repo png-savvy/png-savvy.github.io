@@ -18,12 +18,21 @@ a { color: var(--acc); text-underline-offset: 3px; }
 
 .shell { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 24px; overflow: hidden; }
 .block { display: flex; align-items: center; width: 100%; max-width: 700px; }
-.side { flex: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; white-space: nowrap; overflow: hidden; max-width: 110px; margin-right: 40px;
-  transition: max-width var(--slide) var(--ease), margin-right var(--slide) var(--ease), opacity 0.25s, visibility 0s; }
-.side a { color: var(--dim); text-decoration: none; }
+/* Name on the left, the three links on the right, always in view. Resume is the one a recruiter came for. */
+.term > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; }
+.side { display: flex; align-items: center; gap: 4px 16px; font-size: 13.5px; white-space: nowrap; }
+.side a { color: var(--ink); text-decoration: none; }
 .side a:hover, .side a:focus-visible { color: var(--bright); }
-/* With the pane open there is less room, so the links fold away. */
-body.split .side { max-width: 0; margin-right: 0; opacity: 0; visibility: hidden; transition: max-width var(--slide) var(--ease), margin-right var(--slide) var(--ease), opacity 0.2s, visibility 0s 0.3s; }
+.side a#resume { color: var(--acc); border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); border-radius: 999px; padding: 2px 13px; }
+.side a#resume:hover, .side a#resume:focus-visible { background: var(--acc); color: var(--acc-ink); outline: 0; }
+/* With no pane open on a wide screen the links sit in a column to the left of the block, as they did before. */
+@media (min-width: 901px) {
+  body:not(.split) .block { padding-left: 132px; }
+  body:not(.split) .term { position: relative; }
+  body:not(.split) .side { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 40px; flex-direction: column; align-items: flex-start; gap: 9px; font-size: 14px; }
+  body:not(.split) .side a, body:not(.split) .side a#resume { color: var(--dim); border: 0; padding: 0; border-radius: 0; background: none; }
+  body:not(.split) .side a:hover, body:not(.split) .side a:focus-visible, body:not(.split) .side a#resume:hover, body:not(.split) .side a#resume:focus-visible { color: var(--bright); background: none; }
+}
 .term { flex: 1; min-width: 0; display: flex; flex-direction: column; max-height: min(78vh, 700px); border-left: 3px solid var(--acc); padding-left: 24px; transition: max-height var(--slide) var(--ease); }
 body.split .term { max-height: calc(100vh - 48px); }
 .term > header { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -53,7 +62,7 @@ h1 { margin: 0; font-family: var(--head); font-weight: 400; font-size: 27px; let
 .res.err { color: #e8825f; }
 .sys { color: var(--dim); font-size: 0.93em; margin-top: 4px; }
 .row, .kv { display: grid; gap: 0 14px; font-size: 0.95em; }
-.row { grid-template-columns: 7em minmax(0, 1fr); } .kv { grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); }
+.row { grid-template-columns: 8.4em minmax(0, 1fr); } .kv { grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); }
 .row button { font-family: var(--mono); justify-self: start; }
 /* The description is short enough to fit on one line at full width; when the chat is narrow it wraps, never cuts off. */
 .row { align-items: baseline; padding: 1px 0; }
@@ -133,6 +142,34 @@ body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, 
 .poster.has-story .poster-in > p:first-of-type { color: var(--bright); font-size: 1.08em; }
 .poster-in p.why { margin: 0 0 12px; color: #c5cfc8; line-height: 1.55; }
 .poster-in p.why:last-of-type { margin-bottom: 20px; }
+/* The hint that scrolling brings the showcase up. Only where that works: a wide screen with nothing open. */
+.cue { position: fixed; left: 0; right: 0; bottom: 22px; margin: 0 auto; width: max-content; border: 0; background: none; cursor: pointer; font-family: var(--mono); font-size: 12.5px; color: var(--dim); transition: opacity 0.3s, color 0.2s; }
+.cue:hover, .cue:focus-visible { color: var(--bright); outline: 0; }
+.cue span { display: inline-block; color: var(--acc); animation: cue 1.8s ease-in-out infinite; }
+@keyframes cue { 50% { transform: translateY(4px); } }
+body.split .cue { opacity: 0; pointer-events: none; }
+@media (max-width: 1099px) { .cue { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cue span { animation: none; } }
+/* The showcase: one featured project per screen of the pane, snapping from one to the next. */
+.showcase { display: grid; min-height: 0; }
+.show { grid-area: 1 / 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; outline: 0; }
+.show::-webkit-scrollbar { display: none; }
+.show section { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 22px; padding: 30px 56px 30px 40px; }
+.show-media { min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; cursor: pointer; }
+.screen .show-media img, .screen .show-media video { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid var(--faint); border-radius: 10px; background: #000; box-shadow: 0 18px 50px -20px #000; transition: transform 0.35s var(--ease), border-color 0.35s; }
+.show-media:hover img, .show-media:hover video { transform: scale(1.012); border-color: var(--dim); }
+.show-words { max-width: 640px; }
+.show-words small { font-family: var(--mono); color: var(--acc); }
+.show-words h2 { margin: 2px 0 6px; font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -0.01em; color: var(--bright); }
+.show-words p { margin: 0 0 16px; color: var(--ink); line-height: 1.55; }
+.show-foot { display: flex; align-items: center; gap: 18px; }
+.show-foot .poster-go { border: 0; cursor: pointer; font-size: 14px; }
+.show-foot span { font-family: var(--mono); font-size: 12.5px; color: var(--dim); white-space: pre; }
+.show-dots { grid-area: 1 / 1; justify-self: end; align-self: center; display: flex; flex-direction: column; gap: 4px; padding: 0 16px; z-index: 1; }
+.show-dots button { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.show-dots button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dim); opacity: 0.55; transition: height 0.25s var(--ease), background 0.25s, opacity 0.25s; }
+.show-dots button:hover::before, .show-dots button:focus-visible::before { opacity: 1; background: var(--bright); }
+.show-dots button.on::before { height: 18px; border-radius: 3px; background: var(--acc); opacity: 1; }
 .poster-go { display: inline-block; font-family: var(--mono); background: var(--acc); color: var(--acc-ink); text-decoration: none; padding: 8px 18px; border-radius: 6px; }
 .poster-go:hover, .poster-go:focus-visible { background: var(--bright); color: var(--acc-ink); }
 .poster-in em { display: block; margin-top: 12px; color: #9aa59e; font-size: 13px; }
@@ -149,7 +186,6 @@ body.split .pane { opacity: 1; transform: none; transition: opacity 0.4s 0.12s, 
   body, body.split { grid-template-columns: 1fr 0px; }
   .shell { align-items: stretch; padding: 16px; }
   .block { flex-direction: column; align-items: stretch; gap: 12px; }
-  .side, body.split .side { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; order: 2; max-width: none; margin: 0; opacity: 1; visibility: visible; }
   .term { max-height: none; flex: 1; min-height: 0; padding-left: 16px; }
   .stage { position: fixed; inset: 0; z-index: 7; background: var(--bg); transform: translateY(100%); visibility: hidden; transition: transform 0.45s var(--ease), visibility 0s 0.45s; }
   body.split .stage { transform: none; visibility: visible; transition: transform 0.45s var(--ease), visibility 0s; }

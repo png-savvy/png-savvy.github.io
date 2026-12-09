@@ -77,7 +77,7 @@ The worker keeps a small log in a Cloudflare D1 database (`talk-to-zach`) and se
 - **Unanswered questions:** the assistant ends a reply with `[[unanswered]]` when the notes did not cover the
   question. The page hides it; the worker flags the row and sends an alert straight away.
 - **Daily summary:** at 14:00 UTC the worker sends yesterday's numbers. Quiet days send nothing.
-- **Reading it:** `npm run unanswered`, `npm run questions`, `npm run stats`.
+- **Reading it:** `npm run stats` prints a report of the last 30 days (visits by day, where they came from, projects opened, quick replies, links followed, latest questions); `npm run stats 7` for another number of days. `npm run unanswered` and `npm run questions` list questions.
 - **Alerts:** subscribe in the ntfy app to the topic stored in the `NTFY_TOPIC` secret (a copy is in `.dev.vars`,
   which is not committed). To change it: `npx wrangler secret put NTFY_TOPIC`. Anyone who knows the topic name can
   read the alerts, so keep it out of the repo.

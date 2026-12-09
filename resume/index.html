@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <title>Zachary Beall — Resume</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Resume of Zachary Beall, software engineer: customer-service chatbots, RAG and LLM tools at Royal Caribbean Group; data engineering at JPMorgan Chase.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0c0b">
+<meta property="og:title" content="Zachary Beall · Resume">
+<meta property="og:image" content="https://zacharybeall.com/img/og.png">
+<meta name="chat-api" content="https://talk-to-zach.pngsavvy.workers.dev/api/chat">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -22,7 +28,7 @@ a:hover { color: var(--acc); }
 .bar a:hover { color: var(--acc-ink); filter: brightness(1.1); } .bar button:hover { color: var(--bright); border-color: var(--dim); }
 main { max-width: 780px; margin: 0 auto; padding: 4px 32px 64px; }
 h1 { margin: 0; font-weight: 500; font-size: 34px; letter-spacing: -0.01em; color: var(--bright); }
-.reach { margin: 6px 0 0; color: var(--dim); font-size: 15px; }
+.reach { margin: 6px 0 0; color: var(--dim); font-size: 15px; display: flex; flex-wrap: wrap; gap: 2px 0; }
 .reach span { white-space: nowrap; } .reach span + span::before { content: "|"; margin: 0 9px; color: var(--rule); }
 .summary { margin: 20px 0 0; color: var(--bright); font-size: 1.04em; }
 h2 { margin: 38px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font: 500 13px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
@@ -34,7 +40,7 @@ ul { margin: 0; padding-left: 20px; } li { margin: 0 0 9px; padding-left: 2px; }
 .skills { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 9px 20px; }
 .skills dt { color: var(--bright); font-weight: 500; } .skills dd { margin: 0; }
 p { margin: 0; }
-@media (max-width: 560px) { main { padding: 4px 18px 40px; } .job { flex-direction: column; gap: 0; } .skills { grid-template-columns: 1fr; gap: 0; } .skills dd { margin-bottom: 8px; } }
+@media (max-width: 560px) { main { padding: 4px 18px 40px; } .reach { gap: 2px 18px; } .reach span + span::before { content: none; } .job { flex-direction: column; gap: 0; } .skills { grid-template-columns: 1fr; gap: 0; } .skills dd { margin-bottom: 8px; } }
 @media print { :root { --bg: #fff; --ink: #222; --bright: #000; --dim: #555; --rule: #ccc; --acc: #000; } .bar { display: none; } main { padding: 0; max-width: none; } body { font-size: 11pt; } }
 </style>
 </head>
@@ -102,6 +108,18 @@ p { margin: 0; }
   const set = (light) => { root.classList.toggle("light", light); button.textContent = light ? "Dark" : "Light"; };
   try { set(localStorage.getItem("resume-look") === "light"); } catch {}
   button.addEventListener("click", () => { const light = !root.classList.contains("light"); set(light); try { localStorage.setItem("resume-look", light ? "light" : "dark"); } catch {} });
+})();
+</script>
+<script>
+// For my own log: that the resume was opened, and whether the PDF was downloaded. No cookies, nothing about who.
+(function () {
+  let own = false; try { own = localStorage.getItem("own") === "1"; } catch {}
+  const api = document.querySelector('meta[name="chat-api"]').content.replace(/chat$/, "event");
+  if (own || !/^https:/.test(api) || !/zacharybeall\.com$|github\.io$/.test(location.hostname)) return;
+  const sid = Math.random().toString(36).slice(2, 14);
+  const say = (name, detail) => { try { navigator.sendBeacon(api, JSON.stringify({ sid, name, detail })); } catch {} };
+  say("open", "resume-page");
+  document.querySelector(".bar a").addEventListener("click", () => say("link", "resume.pdf"));
 })();
 </script>
 </body>
