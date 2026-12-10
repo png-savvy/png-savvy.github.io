@@ -3,7 +3,8 @@
 // lab:   true when I host it on my home lab; the chat says so the first time it comes up.
 // demo:  something a visitor can try without leaving the site. It opens in a window over the page.
 //          { src: "demos/mani/", note: "..." }            a page from the demos/ folder
-//          { video: "vid/pe.mp4", note: "..." }           a screen recording
+//          { video: "vid/ssbu.mp4", note: "..." }         a screen recording
+//          { src: "https://...", phone: true, note: "..." } a phone app hosted elsewhere, shown phone-shaped beside its story
 // play:  a live copy hosted somewhere else, opened in a new tab.
 // hero:  a full-resolution picture, for places that show the project large. `img` is the small one for cards.
 // link:  where the code or the store page is.
@@ -11,7 +12,7 @@
 // tour: false leaves it out of the scroll-through showcase (it stays in the projects list).
 // short: a few words for the projects list, where the full blurb would not fit on a line.
 // label: the short name shown in the projects list and typed after "open", when the slug alone doesn't say what it is.
-// story: the story behind a project. Beside a phone-shaped recording it fills the space next to the video; on a
+// story: the story behind a project. Beside a phone-shaped recording or app it fills the space next to it; on a
 //        poster (a project that opens elsewhere) it sits under the blurb.
 // hidden: true keeps it out of the projects list and the suggestions. It still opens when the chat brings it up or
 //         someone types open <name>. (Freebie Finder is left out altogether until it has something to show.)
@@ -35,39 +36,40 @@ window.PROJECTS = [
     stack: "Node.js · Canvas · WebSockets",
     play: "https://games.zacharybeall.com/last-ember/", playLabel: "Play it now",
     link: "https://github.com/png-savvy/last-ember", linkLabel: "Code" },
-  { slug: "assistant", card: "this site's assistant", name: "This site's assistant", aliases: ["the assistant", "site assistant", "chatbot"], kind: "AI", img: "img/projects/assistant.webp", hero: "img/projects/large/assistant.webp",
-    blurb: "The chat on this page: an LLM that answers as me, using only notes I wrote, and tells me what it couldn't answer.",
-    verb: "Read", openNote: "The write-up on how this chat works is open", short: "how the AI chat on this page works",
-    stack: "Claude API · Cloudflare Workers · D1 · vanilla JS",
-    demo: { src: "demos/assistant/", note: "A write-up of how the chat on this page works. The chat itself is on the left." },
-    link: "https://github.com/png-savvy/png-savvy.github.io/tree/main/assistant", linkLabel: "Code" },
-  { slug: "mani", lab: true, label: "budget-app", name: "Mani", kind: "App", img: "img/projects/mani.webp", hero: "img/projects/large/mani.webp",
-    blurb: "Self-hosted zero-based budgeting that imports your bank transactions by itself. Named after the Tok Pisin word for money.",
-    short: "zero-based budgeting with auto bank import",
-    stack: "TypeScript · React · SQLite · Docker",
-    demo: { src: "demos/mani/", note: "The real app with a made-up budget. Nothing is saved; close and reopen to start over. Try Review, then Import on an account." },
-    link: "https://github.com/png-savvy/mani", linkLabel: "Code" },
-  { slug: "reel", lab: true, name: "Reel", kind: "App", img: "img/projects/reel.webp", hero: "img/projects/large/reel.webp",
-    blurb: "Set a quality bar once and only see movies and shows that clear it, ranked by your taste.",
-    short: "movie and TV picks that clear your quality bar",
-    stack: "Node.js · React · SQLite · Local-first",
-    demo: { src: "demos/reel/", note: "The real app with a made-up catalog (real movie data can't be republished here). Rate a few titles and watch the lists change." },
-    link: "https://github.com/png-savvy/reel", linkLabel: "Code" },
   { slug: "tok-pisin", card: "Tok Pisin Dictionary", name: "Tok Pisin English Audio Dictionary", aliases: ["Tok Pisin English dictionary", "Tok Pisin dictionary"], kind: "App", img: "img/projects/tok-pisin.webp", hero: "img/projects/large/tok-pisin.webp",
-    blurb: "A Flutter dictionary with a recording of every word in both languages. On Google Play.",
-    short: "audio dictionary app, published on Google Play",
+    blurb: "A dictionary with a recording of every word in both languages. On Google Play and the web.",
+    short: "audio dictionary, on Google Play and the web",
     stack: "Flutter",
-    demo: { video: "vid/pe.mp4", note: "A screen recording of the app." },
-    // story: shown beside the recording. Each string is a paragraph; facts are short "label, value" lines under them.
+    demo: { src: "https://tokpisin.app/?speak=english", phone: true, note: "The real app, running live. Search a word and press play to hear it." },
+    play: "https://tokpisin.app/?speak=english", playLabel: "Open full size",
+    // story: shown beside the app. Each string is a paragraph; facts are short "label, value" lines under them.
     story: {
       lines: [
         "I grew up in New Ireland, Papua New Guinea, and I speak Tok Pisin. I built this for anyone who wants to learn it, whether they live there, are moving there or are just visiting, and for Papua New Guineans who want to learn English.",
         "It has roughly 2,000 words, and every one has a recording in both languages, so you hear the word as well as read it. My sister, a couple of friends and I recorded them between us.",
         "The build checks the data before anything ships: it refuses to go out if an entry points at a missing recording, or if a recording is in the wrong language.",
       ],
-      facts: [["words", "about 2,000"], ["built with", "Flutter"], ["published", "Google Play"], ["downloads", "1K+"]],
+      facts: [["words", "about 2,000"], ["built with", "Flutter"], ["published", "Google Play, tokpisin.app"], ["downloads", "1K+"]],
     },
     link: "https://play.google.com/store/apps/details?id=com.dictionary.PE_4", linkLabel: "Google Play" },
+  { slug: "mani", lab: true, label: "budget-app", name: "Mani", kind: "App", img: "img/projects/mani.webp", hero: "img/projects/large/mani.webp",
+    blurb: "Self-hosted zero-based budgeting that imports your bank transactions by itself. Named after the Tok Pisin word for money.",
+    short: "zero-based budgeting with auto bank import",
+    stack: "TypeScript · React · SQLite · Docker",
+    demo: { src: "demos/mani/", note: "The real app with a made-up budget. Nothing is saved; close and reopen to start over. Try Review, then Import on an account." },
+    link: "https://github.com/png-savvy/mani", linkLabel: "Code" },
+  { slug: "assistant", card: "this site's assistant", name: "This site's assistant", aliases: ["the assistant", "site assistant", "chatbot"], kind: "AI", img: "img/projects/assistant.webp", hero: "img/projects/large/assistant.webp",
+    blurb: "The chat on this page: an LLM that answers as me, using only notes I wrote, and tells me what it couldn't answer.",
+    verb: "Read", openNote: "The write-up on how this chat works is open", short: "how the AI chat on this page works",
+    stack: "Claude API · Cloudflare Workers · D1 · vanilla JS",
+    demo: { src: "demos/assistant/", note: "A write-up of how the chat on this page works. The chat itself is on the left." },
+    link: "https://github.com/png-savvy/png-savvy.github.io/tree/main/assistant", linkLabel: "Code" },
+  { slug: "reel", lab: true, name: "Reel", kind: "App", img: "img/projects/reel.webp", hero: "img/projects/large/reel.webp",
+    blurb: "Set a quality bar once and only see movies and shows that clear it, ranked by your taste.",
+    short: "movie and TV picks that clear your quality bar",
+    stack: "Node.js · React · SQLite · Local-first",
+    demo: { src: "demos/reel/", note: "The real app with a made-up catalog (real movie data can't be republished here). Rate a few titles and watch the lists change." },
+    link: "https://github.com/png-savvy/reel", linkLabel: "Code" },
   { slug: "path-finder", hidden: true, name: "Path Finder", kind: "Earlier", img: "img/projects/path-finder.webp", hero: "img/projects/large/path-finder.webp",
     blurb: "A visual A* search. Draw walls and watch it find the shortest way through.",
     stack: "Python · rebuilt in JavaScript for this site",
@@ -83,7 +85,7 @@ window.PROJECTS = [
     stack: "Python · OpenCV",
     demo: { video: "vid/tracker_demo.mp4", note: "A recording of the tracker following a match." },
     link: "https://github.com/png-savvy/ssbu_image_recognition", linkLabel: "Code" },
-  { slug: "solar-system", tour: false, short: "the solar system drawn around the Earth", name: "Geocentric Solar System", aliases: ["Solar System"], kind: "Toy", img: "img/projects/large/solar-system.webp", hero: "img/projects/large/solar-system.webp",
+  { slug: "solar-system", hidden: true, tour: false, short: "the solar system drawn around the Earth", name: "Geocentric Solar System", aliases: ["Solar System"], kind: "Toy", img: "img/projects/large/solar-system.webp", hero: "img/projects/large/solar-system.webp",
     blurb: "The solar system drawn with the Earth at the centre, so the planets trace the loops we see from here.",
     stack: "JavaScript · Canvas",
     demo: { src: "demos/solar-system/", note: "Switch between Sun-centred and Earth-centred, and change the speed to watch the loops form." } },

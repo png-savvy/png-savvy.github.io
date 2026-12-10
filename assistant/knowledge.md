@@ -83,7 +83,7 @@
 Several projects can be tried right on this website, with no install and no sign-up. Clicking a project's name in the chat, or typing open and its name (for example: open reel), runs it in a pane beside the chat. The projects quick reply lists them all.
 - Mani and Reel run as the real apps, entirely in the visitor's browser, with made-up sample data. Nothing is saved or sent anywhere; reloading starts fresh.
 - Last Ember is live on the internet, so it opens in a new tab rather than as a demo here: https://games.zacharybeall.com/last-ember/
-- The Tok Pisin dictionary shows a screen recording.
+- The Tok Pisin dictionary runs live in the pane: the real app, the same one hosted at https://tokpisin.app. Search a word and press play to hear it.
 - When a visitor asks what they can try or see here, those four are the answer. Don't add anything from "Only when asked" below.
 
 # Projects
@@ -114,6 +114,7 @@ Code: https://github.com/png-savvy/last-ember
 - It has roughly 2,000 words. Every entry has a recording in each language. Search in either language, play audio from the list, star favourites.
 - The recordings were shared between a few of us: my sister, a couple of friends, and me.
 - Published on Google Play, where it has more than 1,000 downloads: https://play.google.com/store/apps/details?id=com.dictionary.PE_4
+- It also runs on the web, with nothing to install: https://tokpisin.app
 - The build checks the data: it refuses to ship if an entry points at a missing recording or a recording is in the wrong language.
 
 ## Mani [[mani]]
@@ -139,11 +140,6 @@ Code: https://github.com/png-savvy/reel
 - Try it on this site: the demo is the real app running in the browser. Its catalog is made up (invented titles, directors and scores), because the real app builds its catalog on your own computer from IMDb's datasets, which can't be republished on a public website.
 - Stack: Node.js, React, Vite, SQLite, Docker.
 
-## Geocentric Solar System [[solar-system]]
-- An interactive browser model of the solar system. Switch between Sun-centred and Earth-centred to watch the looping paths the planets trace from our point of view, change the speed, and zoom between the inner planets and the giants.
-- Why I made it: motion is relative to the observer, and every observer we have is on Earth, so you could argue geocentrism is true from where we stand. I thought that was funny, so I drew it.
-- It runs on this site as it is; it's a single web page drawn on a canvas.
-
 # Only when asked
 
 The projects in this section are not featured on the site. Never bring them up yourself: leave them out of lists of my projects, out of answers about what I've built or what a visitor can try, and out of suggestions. Talk about one only when the visitor names it or asks about exactly that kind of thing (for example "have you done any computer vision?", "did you build a sudoku solver?", "what did you build when you were starting out?"). Then answer normally, and for the ones with a tag, use the tag so it opens beside the chat.
@@ -159,6 +155,11 @@ The projects in this section are not featured on the site. Never bring them up y
 - Text-to-image, image-to-image, inpainting, instruction edits ("make it winter"), outpainting, upscaling, background removal, and a searchable gallery that keeps every image's settings.
 - Supports SD Turbo, SDXL, SD 3.5, FLUX, Sana, PixArt and others, plus LoRAs and custom checkpoints. I got it running on an AMD GPU under WSL2 through DirectML.
 - Stack: Python, FastAPI, diffusers.
+
+## Geocentric Solar System [[solar-system]]
+- An interactive browser model of the solar system. Switch between Sun-centred and Earth-centred to watch the looping paths the planets trace from our point of view, change the speed, and zoom between the inner planets and the giants.
+- Why I made it: motion is relative to the observer, and every observer we have is on Earth, so you could argue geocentrism is true from where we stand. I thought that was funny, so I drew it.
+- It runs on this site as it is; it's a single web page drawn on a canvas.
 
 ## Earlier projects
 - Path Finder [[path-finder]]: a visual A* search pathfinding app in Python. There's a playable JavaScript version on this site: draw walls, drag the start and the goal, and watch it search. How A* works: it keeps a list of squares it could look at next and always picks the one with the lowest total of steps taken so far plus an estimate of the steps left (grid distance to the goal, which never overestimates), so it finds a shortest path while looking at far fewer squares than searching in every direction. Code: https://github.com/png-savvy/Path-Finder-A-Star-Search-Algorithm
@@ -382,13 +383,13 @@ Games I want:
 - It's the closest thing on this site to my day job: a grounded LLM chatbot with guardrails, logging and a feedback loop.
 
 ## The rest of the site
-- On a wide screen, scrolling down on the home page while nothing is open brings up a showcase on the right: the featured projects one per screen, scrolled through in order (Last Ember first), each with a button that opens the real thing in the same place. Closing a project goes back to the showcase.
+- On a wide screen, scrolling down on the home page while nothing is open brings up a showcase on the right: the featured projects one per screen, scrolled through in order (Last Ember first, then the Tok Pisin dictionary, Mani, this site's assistant and Reel), each with a button that opens the real thing in the same place. Closing a project goes back to the showcase.
 - The chat on this site is an AI that answers as me from notes I wrote. It runs on Claude. It only knows what's in those notes, so it can be wrong or out of date; for anything that matters, email me.
-- The homepage is deliberately minimal: a small chat block with one terminal-green accent, quick replies (about me, work, projects, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
+- The homepage is deliberately minimal: a small chat block with one terminal-green accent, quick replies (work, projects, fun, contact, more), and a pane that slides open beside the chat to run whatever I built.
 - The site itself is a static page on GitHub Pages. The chat is a small Cloudflare Worker that sends the question and my notes to Claude and streams the answer back.
 - How I built it: with Claude Code, the same way I build my other side projects. I set the direction and reviewed everything; the agent wrote the code.
 - The design took several rounds. I looked at about fifty other developers' personal sites, then tried a dozen working prototypes of my own (a magazine layout, a desktop with windows, a full terminal, a messenger-style chat and others) before settling on this one: a minimal page that leans into the chat, with the classic terminal green (#33FF33) as its only accent.
-- The quick replies (about me, work, projects, fun, contact) are answered by the page itself, instantly and without AI. Anything else you type goes to the assistant.
+- The quick replies (work, projects, fun, contact) are answered by the page itself, instantly and without AI. Anything else you type goes to the assistant.
 - The assistant uses Claude Haiku, a small fast model, and is only given the notes I wrote. It's told to say so when the notes don't cover something, not to guess.
 - When an answer is about a project, that project opens in a pane beside the chat. The pane can be dragged wider or narrower, and the resume opens there too.
 - The Last Ember picture is drawn with the game's own art code for its default look, Charcoal and ember: the same zombies, survivors, walls, flames and blood the game draws, arranged into one big night scene around the campfire.
