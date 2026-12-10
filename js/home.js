@@ -26,6 +26,7 @@
       box.append(row);
     }
     lines.append(box); down();
+    return box;
   }
 
   // The pitch is the first thing in the conversation (written in index.html), so it scrolls away as you talk.
@@ -55,16 +56,16 @@
   // ---- Opening things ----
   const screen = document.getElementById("screen");
   let clearing = 0;
-  function open(p, quiet) {
+  function open(p, quiet, again) {
     if (opened === p.slug) { if (!quiet) print("sys", p.name + " is already open."); return; }
     clearTimeout(clearing);
     if (opened === SHOW) backTo = showAt;
-    opened = p.slug;
-    Site.track("open", p.slug);
+    opened = p.slug; showing = p;
+    if (!again) Site.track("open", p.slug);
     document.getElementById("sname").textContent = (p === resume ? "~/" : "~/projects/") + tag(p);
     document.getElementById("snote").textContent = (p.demo && p.demo.note) || p.blurb;
     const view = Site.view(p);
-    const shown = p.story && view.tagName === "VIDEO" ? told(p, view) : view;
+    const shown = p.story && (view.tagName === "VIDEO" || (view.tagName === "IFRAME" && p.demo.phone)) ? told(p, view) : view;
     if (p.story && view.classList.contains("poster")) {
       // With a story, the picture is shown whole at the top and the words sit under it, not over it.
       view.classList.add("has-story");
@@ -86,18 +87,20 @@
     screen.dataset.loading = "loading " + p.slug + "…";
     screen.replaceChildren(shown);
     const ready = () => shown.classList.add("ready");
-    if (view.tagName === "IFRAME") { view.addEventListener("load", () => setTimeout(ready, 150), { once: true }); setTimeout(ready, 5000); }
+    if (view.tagName === "IFRAME") { view.addEventListener("load", () => { setTimeout(ready, 150); try { watch(view.contentWindow); } catch (e) {} }, { once: true }); setTimeout(ready, 5000); }
     else if (view.tagName === "VIDEO") { view.addEventListener("loadeddata", ready, { once: true }); setTimeout(ready, 3000); }
     else requestAnimationFrame(() => requestAnimationFrame(ready));
     document.body.classList.add("split");
     if (!quiet) { print("sys", (p.openNote || p.name + " is open") + (innerWidth > 900 ? " on the right" : "") + "."); lab([p]); }
     suggest();
   }
-  /** A recording with its story beside it: the video keeps its own shape and the notes take the rest of the pane. */
+  /** A recording (or a live phone app) with its story beside it: the video keeps its own shape and the notes take the rest of the pane. */
   function told(p, video) {
     const box = el("div", "told"), media = el("div", "told-media"), notes = el("div", "told-notes");
-    video.controls = false; // a phone recording reads better without a bar across it; click to pause
-    video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+    if (video.tagName === "VIDEO") {
+      video.controls = false; // a phone recording reads better without a bar across it; click to pause
+      video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+    } else video.allow = "autoplay"; // a live phone app: let it play its recordings
     media.append(video);
     notes.append(el("small", null, p.kind.toLowerCase()), el("h2", null, p.name));
     for (const line of p.story.lines) notes.append(el("p", null, line));
@@ -106,7 +109,12 @@
       for (const [key, value] of p.story.facts) facts.append(el("dt", null, key), el("dd", null, value));
       notes.append(facts);
     }
-    if (p.link) { const a = el("a", "poster-go", (p.linkLabel || "Open") + " ↗"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; notes.append(a); }
+    const links = el("div", "told-links");
+    for (const [href, label] of [[p.link, p.linkLabel || "Open"], [video.tagName === "IFRAME" && p.play, p.playLabel]]) {
+      if (!href) continue;
+      const a = el("a", "poster-go", label + " ↗"); a.href = href; a.target = "_blank"; a.rel = "noopener"; links.append(a);
+    }
+    notes.append(links);
     box.append(media, notes);
     return box;
   }
@@ -115,6 +123,8 @@
   // work itself. Opening a project replaces it; closing that project comes back to the same place.
   const SHOW = "showcase";
   let showAt = 0, backTo = null;
+  // What the pane held when it was last put away, so scrolling down again brings back the same thing.
+  let showing = null, last = null, lastBack = null;
   function showcase(start) {
     clearTimeout(clearing);
     const list = projects.filter((p) => !p.hidden && p.tour !== false);
@@ -158,6 +168,7 @@
       const step = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
       if (!step) return;
       e.preventDefault();
+      if (step < 0 && roll.scrollTop <= 2) { close(true); return; }
       panels[Math.max(0, Math.min(panels.length - 1, showAt + step))].scrollIntoView({ behavior: "smooth", block: "start" });
     });
     opened = SHOW; backTo = null;
@@ -174,6 +185,7 @@
   function close(all) {
     if (!opened) return;
     if (opened !== SHOW && backTo != null && all !== true && innerWidth > 900) { showcase(backTo); return; }
+    last = opened === SHOW ? null : showing; lastBack = backTo;
     backTo = null;
     opened = null;
     document.body.classList.remove("split");
@@ -235,7 +247,7 @@
     me() {
       table([
         ["goal", "Build real products that solve problems"],
-        ["from", "Grew up in New Ireland, Papua New Guinea; in Dallas-Fort Worth since college"],
+        ["based", "Dallas-Fort Worth, Texas"],
         ["school", "Dallas Baptist University, B.S. Mathematics and Computer Science, 2021"],
       ]);
     },
@@ -293,7 +305,7 @@
       ]);
     },
     help() {
-      table([["about me, work, projects, fun, contact", "the quick replies below"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["Tab", "finish what you started typing; press again for the next match"], ["anything else", "a question for my AI stand-in"]]);
+      table([["work, projects, fun, contact", "the quick replies below"], ["about me", "the short version of who I am"], ["open <project>", "run it beside the chat"], ["close", "put it away (or press Esc)"], ["clear", "start over"], ["Tab", "finish what you started typing; press again for the next match"], ["anything else", "a question for my AI stand-in"]]);
     },
     clear() { lines.replaceChildren(); close(true); asked.clear(); recent = []; toldLab.clear(); banner(); },
     close() { if (opened) { print("sys", "Closed."); close(); } else print("sys", "Nothing is open."); },
@@ -303,7 +315,7 @@
 
   // ---- The bar: the same six, always ----
   let dots;
-  for (const name of ["about me", "work", "projects", "fun", "contact", "..."]) {
+  for (const name of ["work", "projects", "fun", "contact", "..."]) {
     const b = el("button", name === "..." ? "dots" : null, name === "..." ? "more" : name);
     if (name === "...") { b.setAttribute("aria-label", "More suggestions"); b.setAttribute("aria-expanded", "false"); dots = b; }
     b.addEventListener("click", () => (name === "..." ? commands.more() : run(name)));
@@ -419,15 +431,39 @@
   // A link such as zacharybeall.com/#mani opens that project straight away.
   const linked = location.hash === "#resume" ? resume : bySlug.get(location.hash.slice(1));
   if (linked) { recent = linked === resume ? [] : [linked.slug]; open(linked, true); }
-  // Scrolling down with nothing open brings up the showcase (wide screens only). If the conversation itself still
-  // has room to scroll, the wheel does that first.
+  // Scrolling down with nothing open brings the pane up (wide screens only): the project that was open last, or the
+  // showcase if there wasn't one. If the conversation itself still has room to scroll, the wheel does that first.
+  // Scrolling up puts the pane away again, whatever it holds, once the thing under the pointer is already at its top.
   const cue = document.getElementById("cue");
-  addEventListener("wheel", (e) => {
-    if (opened || e.deltaY <= 8 || e.ctrlKey || innerWidth < 1100) return;
+  let rolled = 0;
+  const moved = () => { rolled = performance.now(); };
+  const bring = () => { if (last) { const b = lastBack; open(last, true, true); backTo = b; } else showcase(showAt); };
+  const atTop = (node) => {
+    const doc = (node && node.ownerDocument) || document;
+    for (let n = node; n && n.nodeType === 1; n = n.parentElement) if (n.scrollTop > 1) return false;
+    return !(doc.scrollingElement && doc.scrollingElement.scrollTop > 1);
+  };
+  function wheeled(e) {
+    if (e.ctrlKey || e.defaultPrevented || innerWidth < 1100) return;   // a demo that uses the wheel itself keeps it
+    if (opened) {
+      // Not while something is still moving: the tail of a scroll up to the top shouldn't also close the pane.
+      if (e.deltaY >= -8 || !atTop(e.target) || performance.now() - rolled < 350) return;
+      const was = opened, stamp = rolled;
+      // The page can scroll before the wheel is heard; if this turn of the wheel moved anything, it wasn't at the top.
+      setTimeout(() => { if (opened === was && rolled === stamp) close(true); }, 80);
+      return;
+    }
+    if (e.deltaY <= 8) return;
     if (e.target.closest && e.target.closest("#out") && out.scrollTop + out.clientHeight < out.scrollHeight - 2) return;
-    showcase(showAt);
-  }, { passive: true });
-  if (cue) cue.addEventListener("click", () => { if (!opened) showcase(showAt); });
+    bring();
+  }
+  /** A demo runs in its own frame, which keeps its wheel to itself unless it is listened to there as well. */
+  function watch(win) {
+    win.addEventListener("wheel", wheeled, { passive: true });
+    win.addEventListener("scroll", moved, { capture: true, passive: true });
+  }
+  watch(window);
+  if (cue) cue.addEventListener("click", () => { if (!opened) bring(); });
 
   // For the log: that someone came and from where, and which links out they follow. Nothing they type is sent here.
   let from = "direct";
