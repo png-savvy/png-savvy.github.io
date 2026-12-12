@@ -290,7 +290,7 @@
         ["sports", "Racket sports most of all, lately a lot of pickleball. Basketball and volleyball too"],
         ["board games", "Root is my favorite: every faction plays differently, and each one you add changes the whole game. Then Space Base, Dominion, Spirit Island, The Quest for El Dorado, Castles of Burgundy"],
         ["film", "RRR is my favorite: I was in awe 10 minutes into my first viewing and it doesn't let up for three hours. This type of movie isn't for everyone. A close second is Fantastic Mr. Fox: just hilarious"],
-        ["anime", "Hunter x Hunter is my favorite: strong characters, and a main character trying to find his dad and follow in his footsteps. Then Fullmetal Alchemist: Brotherhood, Death Note"],
+        ["anime", "Hunter x Hunter is my favorite: I like the characters, the power levels and the overall arc of the story. Then Fullmetal Alchemist: Brotherhood, Death Note"],
         ["books", "The Three-Body Problem is my favorite: I'd never read sci-fi that introduced such creative and, to me, novel ideas. Overall mind-blowing"],
       ]);
       print("sys", "Ask me about any of these.");
